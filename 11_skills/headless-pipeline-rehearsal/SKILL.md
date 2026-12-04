@@ -55,7 +55,11 @@ Recover transferred records first: scanning-speed and related evidence on anothe
 ## Phase 2 — headless preflight
 
 - Probe the environment before running anything: correct project `.venv`, interpreter, `PYMM_LOG_FILE` and cache/temp variables pointed at workspace-owned paths when the runtime denies the defaults.
-- Run the chain-state check (`workflow_doctor.py` in the snap retest driver set (`08_session_logs/20261024T_snap_plan_retest_01/`, unavailable in this checkout), taking `--calibration` and `--review-config`) and record its verdict: devices, accepted calibration, valid review configuration, next command. The stage drivers live beside their own records; reuse them instead of rewriting the chain.
+- Run the portable [offline workflow doctor](workflow_doctor.py) with the installed Redsun app environment, `--profile ix71` or `--profile ix83`, and explicit `--session-config`, `--calibration` and `--review-config` paths. It checks profile session and service identifiers and validates saved records using the app's loaders; it does not fully validate the session configuration, build a session or verify live devices, camera mode, authorization or downstream artifacts. Record those checks separately. The older doctor and stage drivers are historical session artifacts, not portable prerequisites.
+
+  ```powershell
+  & .\03_external\redsun-searching-is-imaging\.venv\Scripts\python.exe .\11_skills\headless-pipeline-rehearsal\workflow_doctor.py --profile ix71 --session-config <ix71-local.yaml> --calibration <accepted.json> --review-config <review.json>
+  ```
 - Run the suite that guards the chain headless and record the **actual count** from that run, not a remembered figure. The modules that guard it, in the app's `tests/`: `test_saved_snap_chain_plan.py`, `test_snap_stack_review.py`, `test_hand_eye_analysis.py`, `test_asi_calibration_identifier.py`, `test_plan_catalog.py`, `test_streaming_plan_exposure.py`, `test_plan_device_controls.py`. On a host use the app's own runner rather than an ad-hoc pytest line.
 - Confirm the authorization record: who authorized which envelope, when, and which plan constants bound it. Write that into the run directory.
 - Refuse in order, and say which precondition failed, rather than improvising a route around it.
