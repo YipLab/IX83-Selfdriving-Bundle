@@ -4,7 +4,6 @@ import pytest
 
 from ix83_acquisition import MockCamera, MockXYZStage
 from ix83_acquisition.mda import read_mda_settings
-from ix83_acquisition.rtaspt_backend import RtasptBackend
 
 
 def test_studio_fields_and_disabled_channels_are_normalized():
@@ -35,12 +34,3 @@ def test_studio_fields_and_disabled_channels_are_normalized():
     settings.use_channels = False
     with pytest.raises(ValueError, match="channel selection is disabled"):
         read_mda_settings(studio)
-
-
-def test_rtaspt_compatibility_backend_uses_local_devices():
-    backend = RtasptBackend(MockCamera(shape_yx=(8, 8)), MockXYZStage(), channel_group="Channel")
-    image = backend.acquire(SimpleNamespace(color="Demo", exposure_ms=10))
-    assert image.shape == (8, 8)
-    backend.update_config(SimpleNamespace(acquisition=SimpleNamespace(channel_group="Other")))
-    assert backend.channel_group == "Other"
-    backend.close()

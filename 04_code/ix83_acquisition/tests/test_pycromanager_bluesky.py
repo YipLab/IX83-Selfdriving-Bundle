@@ -147,7 +147,8 @@ def test_runengine_snap_plan_records_bounded_atomic_xy_and_frame_context():
     assert all(event["data"]["image"].shape == (8, 8) for event in events)
 
 
-def test_runengine_hand_eye_plan_uses_atomic_xy_and_records_probe_readbacks():
+@pytest.mark.parametrize("repeats", [1, 3])
+def test_runengine_hand_eye_plan_uses_atomic_xy_and_records_probe_readbacks(repeats: int):
     core = FakeCore()
     stage = PycroManagerXYPositioner(
         core,
@@ -168,6 +169,7 @@ def test_runengine_hand_eye_plan_uses_atomic_xy_and_records_probe_readbacks():
         stage=stage,
         camera=camera,
         coordinate_frame="ix83-stage-xy",
+        repeats_per_direction=repeats,
         mode_context={
             "profile_revision": "operator-loaded-demo",
             "camera": "DemoCamera",
@@ -184,13 +186,15 @@ def test_runengine_hand_eye_plan_uses_atomic_xy_and_records_probe_readbacks():
 
     events = [doc for name, doc in documents if name == "event"]
     start = next(doc for name, doc in documents if name == "start")
-    assert len(events) == 10
-    assert len(core.moves) == 10
+    expected_event_count = 2 + 8 * repeats
+    assert len(events) == expected_event_count
+    assert len(core.moves) == expected_event_count
     assert max(abs(x) for x, _y in core.moves) <= 10
     assert max(abs(y) for _x, y in core.moves) <= 10
     assert events[0]["data"]["stage_x_um"] == 0
     assert events[2]["data"]["stage_x_um"] == 10
     assert events[6]["data"]["stage_y_um"] == 10
+    assert start["planner_calibration_probe_repeats"] == repeats
     assert start["planner_calibration_mode_context"] == {
         "binning": "2x2",
         "camera": "DemoCamera",

@@ -6,8 +6,8 @@ Run with the acquisition project's `.venv` from the bundle root:
 
 The script adds the acquisition source tree and its scan_host test-support
 directory to the import path itself; `planner` comes from the installed
-`redsun-planner` distribution. Matplotlib is supplied by the
-`rtaspt-controller-check` extra. Recall is measured only against this
+`redsun-planner` distribution. Install the `visualization` extra for Matplotlib.
+Recall is measured only against this
 simulator's supplied object coordinates.
 It is not a biological sensitivity or hardware acceptance result.
 """

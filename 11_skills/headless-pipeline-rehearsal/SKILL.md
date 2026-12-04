@@ -7,6 +7,8 @@ description: Continue the IX83-Automation implementation backlog and headless Re
 
 Use this skill for the bundle's implementation next steps and headless pipeline rehearsal. Choose the mode the user requested: roadmap maintenance, software/recorded-data implementation, or separately authorized instrument rehearsal. Updating a plan or implementing an offline component does not require acquiring new data.
 
+**Documentation recheck (2026-11-26):** the current next-step page supersedes the missing historical section links. Several run records and the live-cell checklist referenced below are unavailable; recover them before reusing commands, measured defaults or readiness outcomes. Historical summaries are not current acceptance evidence.
+
 The canonical backlog owns priority; the manuscript specifies intended outputs, not implementation status. Earlier one-day rehearsal deadlines are historical context, not a new deadline or an acceptance result.
 
 ## Mission
@@ -20,10 +22,10 @@ Success is not "the scripts exit 0". Link every required stage artifact into one
 ## Read first, in this order
 
 1. [AGENTS.md](../../AGENTS.md) — execution policy, test gate, evidence and git rules.
-2. [Next actions: Redsun and RTASPT](../../02_docs_offline/redsun_rtaspt_integration_next_steps.md) — read [Track D](../../02_docs_offline/redsun_rtaspt_integration_next_steps.md#track-d--stationary-sample-full-pipeline-rehearsal-leading-track), the [Q01–Q12 increment and reconciliation](../../02_docs_offline/redsun_rtaspt_integration_next_steps.md#manuscript-driven-implementation-increment-2026-10-27), the [standing instruction](../../02_docs_offline/redsun_rtaspt_integration_next_steps.md#standing-instruction-for-an-agent-picking-this-up) and the [execution lanes](../../02_docs_offline/redsun_rtaspt_integration_next_steps.md#parallel-execution--what-two-agents-can-run-side-by-side). The dated reconciliation overrides stale next-action wording in earlier tables.
+2. [Next actions: Redsun and RTASPT](../../02_docs_offline/redsun_rtaspt_integration_next_steps.md) — use the current [handoff priorities](../../02_docs_offline/redsun_rtaspt_integration_next_steps.md#immediate-handoff-priorities-rechecked-2026-11-18), [implementation status](../../02_docs_offline/redsun_rtaspt_integration_next_steps.md#redsun--planner--rtaspt-implementation-status) and [immediate order](../../02_docs_offline/redsun_rtaspt_integration_next_steps.md#immediate-order). Earlier Track D, Q01–Q12, standing-instruction and execution-lane sections are absent from the current page; recover their owning records before relying on that historical ordering.
 3. [RTASPT searching-scanning next steps](../../02_docs_offline/rtaspt_searching_scanning_next_steps.md) — the technical detail and contracts behind those rows.
 4. [Windows test execution](../../02_docs_offline/windows_test_execution.md) before composing any test command.
-5. [Live-cell readiness checklist](../../02_docs_offline/live_cell_readiness_checklist.md) — the gate this work serves.
+5. Recover `02_docs_offline/live_cell_readiness_checklist.md` (absent from this checkout) before treating historical gate labels as current readiness authority; see the [setup-plan recovery record](../../02_docs_offline/device_bundle_setup_plan.md#publication-follow-up).
 6. The owning submodule's `docs/` next-step or workflow pages for the stage being touched, and its own contributor instructions.
 
 If a newer next-step page supersedes these, follow the newer page and say so in the run record.
@@ -53,7 +55,7 @@ Recover transferred records first: scanning-speed and related evidence on anothe
 ## Phase 2 — headless preflight
 
 - Probe the environment before running anything: correct project `.venv`, interpreter, `PYMM_LOG_FILE` and cache/temp variables pointed at workspace-owned paths when the runtime denies the defaults.
-- Run the chain-state check (`workflow_doctor.py` in the [snap retest driver set](../../08_session_logs/20261024T_snap_plan_retest_01/), taking `--calibration` and `--review-config`) and record its verdict: devices, accepted calibration, valid review configuration, next command. The stage drivers live beside their own records; reuse them instead of rewriting the chain.
+- Run the chain-state check (`workflow_doctor.py` in the snap retest driver set (`08_session_logs/20261024T_snap_plan_retest_01/`, unavailable in this checkout), taking `--calibration` and `--review-config`) and record its verdict: devices, accepted calibration, valid review configuration, next command. The stage drivers live beside their own records; reuse them instead of rewriting the chain.
 - Run the suite that guards the chain headless and record the **actual count** from that run, not a remembered figure. The modules that guard it, in the app's `tests/`: `test_saved_snap_chain_plan.py`, `test_snap_stack_review.py`, `test_hand_eye_analysis.py`, `test_asi_calibration_identifier.py`, `test_plan_catalog.py`, `test_streaming_plan_exposure.py`, `test_plan_device_controls.py`. On a host use the app's own runner rather than an ad-hoc pytest line.
 - Confirm the authorization record: who authorized which envelope, when, and which plan constants bound it. Write that into the run directory.
 - Refuse in order, and say which precondition failed, rather than improvising a route around it.
@@ -275,7 +277,7 @@ than the frames requested** (the detector counts the collection it opens with, s
 
 **The failure modes that cost a run each, and where they are written down:** a per-field detection
 floor (a fixed-sample `minimum_adu 800` cannot see a field whose corrected mosaic peaks at 509 - see
-[the T2 live record](../../08_session_logs/20261030T_t2_live_01/README.md)); a gated median on a dim,
+the T2 live record (`08_session_logs/20261030T_t2_live_01/README.md`, unavailable in this checkout)); a gated median on a dim,
 sparse field, which must take `derive_flat: false` (7/11 joins against 3/11); `2HB` 16 um for a 60 um
 survey, restored by the plan; a slit factor the store can serve (see the slit section below); and the
 anchor-return loop for the revisit.
@@ -468,7 +470,7 @@ These are rules for any fluorescence run, not a claim that every current consume
 
 - Derive the gated flat from **that run's own frames** with RTASPT `pooled_gated_median_flat` ([gated reconstruction](../../03_external/Realtime-Anisotropy-SPT-Analysis/src/rtaspt/gated_reconstruction.py)) — a pooled, intensity-gated temporal median over every sequence of the run.
 - Derive the offset and read-noise of a **matching dark exposure** (same exposure, binning, gain and temperature) with RTASPT [camera calibration](../../03_external/Realtime-Anisotropy-SPT-Analysis/src/rtaspt/camera_calibration.py) (`estimate_camera_calibration`, `apply_camera_calibration`).
-- Never reuse a flat or noise artifact from another dataset, exposure, power, binning or sample. An earlier published flat at another exposure is not a substitute — a 10 ms flat does not describe a 20 ms survey. The specimen's own bulk is part of what the map measures ([checklist](../../02_docs_offline/live_cell_readiness_checklist.md), A8).
+- Never reuse a flat or noise artifact from another dataset, exposure, power, binning or sample. An earlier published flat at another exposure is not a substitute — a 10 ms flat does not describe a 20 ms survey. The specimen's own bulk is part of what the map measures (checklist (`02_docs_offline/live_cell_readiness_checklist.md`, unavailable in this checkout), A8).
 - Apply flat, dark offset and noise normalization **before** the Otsu/threshold detection and to the image the review page renders. A review page built on raw frames is a recorded non-compliance, not a presentation choice.
 - Record the gate accounting (candidates, accepted, gate bounds, flat statistics) and state that the flat is an **empirical illumination estimate, not calibrated radiometry**; do not promote it into a radiometric claim.
 
@@ -521,7 +523,7 @@ These are rules for any fluorescence run, not a claim that every current consume
 
 - Keep a dated "critical and unattempted task list" in the run record at every round: per item the status, the evidence, what was **not** attempted, and the next action. Update it when a gate changes, and link the records instead of copying session-specific numbers into this skill as acceptance.
 
-The evidence behind these defaults is in the [large survey record](../../08_session_logs/20261027T_large_survey_speed_01/README.md) (flat/noise derivation, GPU resolution, same-tile overlap, bare-engine revisit, CPU stitch gate) and the [imaging resume record](../../08_session_logs/20261027T_imaging_resume_01/README.md) (built-in stitch, PNG-by-default, gate verdicts). Those are historical measurements on one field, not targets or acceptance for a new run.
+The evidence behind these defaults is in the large survey record (`08_session_logs/20261027T_large_survey_speed_01/README.md`, unavailable in this checkout) (flat/noise derivation, GPU resolution, same-tile overlap, bare-engine revisit, CPU stitch gate) and the imaging resume record (`08_session_logs/20261027T_imaging_resume_01/README.md`, unavailable in this checkout) (built-in stitch, PNG-by-default, gate verdicts). Those are historical measurements on one field, not targets or acceptance for a new run.
 
 ## Delegation
 

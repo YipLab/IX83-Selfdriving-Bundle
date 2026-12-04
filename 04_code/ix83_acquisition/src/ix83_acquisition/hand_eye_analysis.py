@@ -13,14 +13,19 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 from planner.hand_eye import (
-    CAPTURE_LABELS,
     HandEyeClosure,
     HandEyePair,
     evaluate_hand_eye_quality,
     fit_hand_eye,
+    hand_eye_capture_labels,
 )
 
-from .registration import estimate_feature_translation, estimate_translation
+from .registration import (
+    FeatureTranslationFit,
+    TranslationFit,
+    estimate_feature_translation,
+    estimate_translation,
+)
 
 
 def _jsonable(value: Any) -> Any:
@@ -46,6 +51,28 @@ def _position(event: Mapping[str, Any]) -> tuple[float, float]:
         return float(position[0]), float(position[1])
     except (KeyError, TypeError, ValueError) as exc:
         raise ValueError("calibration event lacks pre-snap XY readbacks") from exc
+
+
+def _feature_seeded_translation(
+    reference: NDArray[np.generic], moving: NDArray[np.generic]
+) -> tuple[TranslationFit, FeatureTranslationFit]:
+    """Register a calibration pair from robust feature matches, then refine by ECC.
+
+    Calibration probes can move far enough that phase correlation has a weak
+    peak even when the images contain clear landmarks. Feature geometry gives
+    ECC a measured image-space initializer without assuming a physical stage
+    scale before the hand-eye matrix has been fitted.
+    """
+    feature = estimate_feature_translation(reference, moving)
+    ecc = estimate_translation(
+        reference,
+        moving,
+        downsample=2,
+        min_correlation=0.4,
+        min_overlap_fraction=0.8,
+        initial_shift_xy_px=feature.placement_xy_px,
+    )
+    return ecc, feature
 
 
 def _registration_planes(
@@ -118,7 +145,8 @@ def analyze_hand_eye_run(
 ) -> dict[str, Any]:
     """Validate and fit one successful startup-calibration run.
 
-    Event order must match :data:`CAPTURE_LABELS`; each event's
+    Event order must match the labels declared in the start document, generated
+    by :func:`planner.hand_eye.hand_eye_capture_labels`; each event's
     ``data.stage_position_xy`` is the measured pre-capture position in
     micrometres. Hosts normalize their backend-specific readback fields to
     this input contract. The result is a
@@ -129,8 +157,14 @@ def analyze_hand_eye_run(
         raise ValueError("start document is not a planner hand-eye calibration run")
     if stop_doc.get("exit_status") != "success":
         raise ValueError("only successfully stopped calibration runs can be analyzed")
+    repeats_per_direction = start_doc.get("planner_calibration_probe_repeats", 1)
+    expected_labels = hand_eye_capture_labels(repeats_per_direction)
     labels = tuple(start_doc.get("planner_calibration_capture_labels", ()))
-    if labels != CAPTURE_LABELS or len(events) != len(CAPTURE_LABELS) or len(images) != len(events):
+    if (
+        labels != expected_labels
+        or len(events) != len(expected_labels)
+        or len(images) != len(events)
+    ):
         raise ValueError("calibration run is missing or reorders required capture events")
     ordered = list(events)
     if [int(event["seq_num"]) for event in ordered] != list(range(1, len(labels) + 1)):
@@ -158,60 +192,47 @@ def analyze_hand_eye_run(
     pair_metrics: list[dict[str, Any]] = []
     closure_metrics: list[dict[str, Any]] = []
 
-    for label in (
-        "probe_x_positive",
-        "probe_x_negative",
-        "probe_y_positive",
-        "probe_y_negative",
-    ):
-        event, image = frames[label]
-        x_um, y_um = _position(event)
-        stage_delta = (x_um - anchor_position[0], y_um - anchor_position[1])
-        ecc = estimate_translation(
-            reference,
-            image,
-            downsample=2,
-            min_correlation=0.4,
-            min_overlap_fraction=0.8,
-        )
-        feature = estimate_feature_translation(reference, image)
-        pair = HandEyePair(
-            pair_id=label,
-            stage_delta_xy_um=stage_delta,
-            content_motion_xy_px=(-ecc.dx_px, -ecc.dy_px),
-            registration_score=ecc.correlation,
-            feature_motion_xy_px=feature.content_motion_xy_px,
-            ransac_inlier_count=feature.inlier_count,
-            ransac_inlier_fraction=feature.inlier_fraction,
-            ransac_median_residual_px=feature.median_reprojection_residual_px,
-        )
-        pairs.append(pair)
-        pair_metrics.append(
-            {
-                **asdict(pair),
-                "ecc_placement_xy_px": [ecc.dx_px, ecc.dy_px],
-                "feature_candidate_match_count": feature.candidate_match_count,
-                "feature_placement_xy_px": feature.placement_xy_px,
-            }
-        )
-
-    closure_labels = (
-        "reference_repeat",
-        "return_x_positive",
-        "return_x_negative",
-        "return_y_positive",
-        "return_y_negative",
+    probe_directions = (
+        ("probe_x_positive", "return_x_positive"),
+        ("probe_x_negative", "return_x_negative"),
+        ("probe_y_positive", "return_y_positive"),
+        ("probe_y_negative", "return_y_negative"),
     )
+    closure_labels = ["reference_repeat"]
+    for repeat_index in range(1, repeats_per_direction + 1):
+        suffix = f"_repeat_{repeat_index:02d}" if repeats_per_direction > 1 else ""
+        for probe_base, return_base in probe_directions:
+            label = f"{probe_base}{suffix}"
+            event, image = frames[label]
+            x_um, y_um = _position(event)
+            stage_delta = (x_um - anchor_position[0], y_um - anchor_position[1])
+            ecc, feature = _feature_seeded_translation(reference, image)
+            pair = HandEyePair(
+                pair_id=label,
+                stage_delta_xy_um=stage_delta,
+                content_motion_xy_px=(-ecc.dx_px, -ecc.dy_px),
+                registration_score=ecc.correlation,
+                feature_motion_xy_px=feature.content_motion_xy_px,
+                ransac_inlier_count=feature.inlier_count,
+                ransac_inlier_fraction=feature.inlier_fraction,
+                ransac_median_residual_px=feature.median_reprojection_residual_px,
+            )
+            pairs.append(pair)
+            pair_metrics.append(
+                {
+                    **asdict(pair),
+                    "ecc_placement_xy_px": [ecc.dx_px, ecc.dy_px],
+                    "registration_seed": "sift_ransac_feature_placement",
+                    "feature_candidate_match_count": feature.candidate_match_count,
+                    "feature_placement_xy_px": feature.placement_xy_px,
+                }
+            )
+            closure_labels.append(f"{return_base}{suffix}")
+
     for label in closure_labels:
         event, image = frames[label]
         position = _position(event)
-        ecc = estimate_translation(
-            reference,
-            image,
-            downsample=2,
-            min_correlation=0.4,
-            min_overlap_fraction=0.8,
-        )
+        ecc, feature = _feature_seeded_translation(reference, image)
         closure_label = "return_reference_repeat" if label == "reference_repeat" else label
         closure = HandEyeClosure(
             label=closure_label,
@@ -222,7 +243,15 @@ def analyze_hand_eye_run(
             image_displacement_xy_px=(-ecc.dx_px, -ecc.dy_px),
         )
         closures.append(closure)
-        closure_metrics.append({**asdict(closure), "ecc_score": ecc.correlation})
+        closure_metrics.append(
+            {
+                **asdict(closure),
+                "ecc_score": ecc.correlation,
+                "registration_seed": "sift_ransac_feature_placement",
+                "feature_candidate_match_count": feature.candidate_match_count,
+                "ransac_inlier_count": feature.inlier_count,
+            }
+        )
 
     quality = evaluate_hand_eye_quality(pairs, closures)
     fit = fit_hand_eye(
@@ -230,15 +259,20 @@ def analyze_hand_eye_run(
         coordinate_frame=coordinate_frame,
         mode_context={str(key): str(value) for key, value in mode_context.items()},
     )
+    physical_scale_validated = (
+        start_doc.get("planner_calibration_physical_scale_validated") is True
+    )
     return {
         "schema_version": 1,
         "analysis_type": "stage-camera-hand-eye-calibration",
         "run_uid": start_doc.get("uid"),
         "status": "passed" if quality.passed else "failed",
-        "accepted_for_scan_preflight": quality.passed,
+        "accepted_for_scan_preflight": quality.passed and physical_scale_validated,
+        "physical_scale_validated": physical_scale_validated,
         "mode_context": _jsonable(mode_context),
         "registration": registration_config,
         "coordinate_frame": coordinate_frame,
+        "probe_repeats_per_direction": repeats_per_direction,
         "source_frame_ids": {
             label: int(event["data"].get("frame_id", event["seq_num"] - 1))
             for label, (event, _image) in frames.items()

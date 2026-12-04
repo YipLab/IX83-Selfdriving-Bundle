@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
+import sys
+import types
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -103,7 +106,10 @@ def _textured_image() -> np.ndarray:
     return np.asarray(np.clip(image, 0, 65535), dtype=np.uint16)
 
 
-def test_runengine_hand_eye_calibration_persists_and_analyzes_raw_frames(tmp_path: Path):
+@pytest.mark.parametrize("repeats", [1, 3])
+def test_runengine_hand_eye_calibration_persists_and_analyzes_raw_frames(
+    tmp_path: Path, repeats: int
+):
     core = SyntheticCore(_textured_image())
     stage = PycroManagerXYPositioner(
         core,
@@ -132,6 +138,7 @@ def test_runengine_hand_eye_calibration_persists_and_analyzes_raw_frames(tmp_pat
             "binning": "2x2",
             "roi": "full",
         },
+        repeats_per_direction=repeats,
         registration_roi_yxhw_px=(32, 32, 192, 192),
         registration_preprocessing="percentile_clahe",
     )
@@ -142,11 +149,17 @@ def test_runengine_hand_eye_calibration_persists_and_analyzes_raw_frames(tmp_pat
 
     manifest = json.loads((recorder.directory / "run_metadata.json").read_text())
     analysis = json.loads((recorder.directory / "analysis.json").read_text())
-    assert manifest["event_count"] == 10
+    expected_event_count = 2 + 8 * repeats
+    assert manifest["event_count"] == expected_event_count
     assert core.exposure_writes == 0
     assert manifest["stop_status"] == "success"
     assert manifest["analysis_status"] == "passed"
-    assert analysis["accepted_for_scan_preflight"] is True
+    assert analysis["quality"]["passed"] is True
+    assert analysis["physical_scale_validated"] is False
+    assert analysis["accepted_for_scan_preflight"] is False
+    assert analysis["probe_repeats_per_direction"] == repeats
+    assert len(analysis["pairs"]) == 4 * repeats
+    assert len(analysis["closures"]) == 1 + 4 * repeats
     assert analysis["registration"] == {
         "roi_yxhw_px": [32, 32, 192, 192],
         "preprocessing": "percentile_clahe",
@@ -156,25 +169,34 @@ def test_runengine_hand_eye_calibration_persists_and_analyzes_raw_frames(tmp_pat
     }
     fitted = np.asarray(analysis["fit"]["content_motion_px_per_stage_unit"])
     np.testing.assert_allclose(fitted, core.matrix, atol=0.4)
-    assert len(list((recorder.directory / "images").glob("image_*.npy"))) == 10
+    assert (
+        len(list((recorder.directory / "images").glob("image_*.npy")))
+        == expected_event_count
+    )
     for relative, expected_hash in manifest["files_sha256"].items():
         path = recorder.directory / relative
         assert hashlib.sha256(path.read_bytes()).hexdigest() == expected_hash
     ledger = [
         json.loads(line) for line in (recorder.directory / "events.jsonl").read_text().splitlines()
     ]
-    assert [record["data"]["stage_x_pre_snap_um"] for record in ledger] == [
-        0.0,
-        0.0,
-        10.0,
-        0.0,
-        -10.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-    ]
+    expected_xy = [(0.0, 0.0), (0.0, 0.0)]
+    for _ in range(repeats):
+        expected_xy.extend(
+            [
+                (10.0, 0.0),
+                (0.0, 0.0),
+                (-10.0, 0.0),
+                (0.0, 0.0),
+                (0.0, 10.0),
+                (0.0, 0.0),
+                (0.0, -10.0),
+                (0.0, 0.0),
+            ]
+        )
+    assert [
+        (record["data"]["stage_x_pre_snap_um"], record["data"]["stage_y_pre_snap_um"])
+        for record in ledger
+    ] == expected_xy
 
 
 def test_incomplete_calibration_recorder_has_no_terminal_manifest(tmp_path: Path):
@@ -182,3 +204,100 @@ def test_incomplete_calibration_recorder_has_no_terminal_manifest(tmp_path: Path
     recorder("start", {"uid": "incomplete"})
     recorder.close()
     assert not (recorder.directory / "run_metadata.json").exists()
+
+
+def test_repeated_hand_eye_documents_are_grouped_and_fitted_without_opencv(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cv2_stub = types.ModuleType("cv2")
+    monkeypatch.setitem(sys.modules, "cv2", cv2_stub)
+    analysis_module = importlib.import_module("ix83_acquisition.hand_eye_analysis")
+    registration_module = importlib.import_module("ix83_acquisition.registration")
+    monkeypatch.setattr(
+        analysis_module,
+        "estimate_translation",
+        lambda reference, moving, **kwargs: registration_module.TranslationFit(
+            -float(motion_for(moving)[0]),
+            -float(motion_for(moving)[1]),
+            0.99,
+            1.0,
+        ),
+    )
+    monkeypatch.setattr(
+        analysis_module,
+        "estimate_feature_translation",
+        lambda reference, moving, **kwargs: registration_module.FeatureTranslationFit(
+            content_motion_xy_px=motion_for(moving),
+            placement_xy_px=(-motion_for(moving)[0], -motion_for(moving)[1]),
+            candidate_match_count=100,
+            inlier_count=80,
+            inlier_fraction=0.8,
+            median_reprojection_residual_px=0.5,
+        ),
+    )
+
+    from planner import hand_eye_capture_labels
+
+    repeats = 3
+    labels = hand_eye_capture_labels(repeats)
+    matrix = np.asarray([[0.2, -0.1], [0.05, 0.3]])
+    anchor = (100.0, 200.0)
+    positions = {"reference": anchor, "reference_repeat": anchor}
+    probe_positions = {
+        "probe_x_positive": (110.0, 200.0),
+        "return_x_positive": anchor,
+        "probe_x_negative": (90.0, 200.0),
+        "return_x_negative": anchor,
+        "probe_y_positive": (100.0, 210.0),
+        "return_y_positive": anchor,
+        "probe_y_negative": (100.0, 190.0),
+        "return_y_negative": anchor,
+    }
+    for repeat in range(1, repeats + 1):
+        for label, position in probe_positions.items():
+            positions[f"{label}_repeat_{repeat:02d}"] = position
+
+    position_by_image_code = {
+        index: positions[label]
+        for index, label in enumerate(labels)
+    }
+
+    def motion_for(image: np.ndarray) -> tuple[float, float]:
+        position = position_by_image_code[int(image[0, 0])]
+        delta = np.asarray((position[0] - anchor[0], position[1] - anchor[1]))
+        return tuple(matrix @ delta)
+
+    start = {
+        "uid": "synthetic-repeated-hand-eye",
+        "planner_workflow": "stage-camera-hand-eye-calibration-v1",
+        "planner_calibration_capture_labels": list(labels),
+        "planner_calibration_probe_repeats": repeats,
+        "planner_calibration_mode_context": {"profile": "synthetic"},
+        "planner_hand_eye_registration": {
+            "roi_yxhw_px": None,
+            "preprocessing": "none",
+        },
+        "planner_coordinate_frame": "synthetic-stage-xy",
+    }
+    events = [
+        {
+            "seq_num": index,
+            "data": {"stage_position_xy": list(positions[label])},
+        }
+        for index, label in enumerate(labels, start=1)
+    ]
+    images = [
+        np.full((32, 32), index, dtype=np.uint16)
+        for index in range(len(labels))
+    ]
+    report = analysis_module.analyze_hand_eye_run(
+        start, events, {"exit_status": "success"}, images
+    )
+
+    assert report["status"] == "passed"
+    assert report["probe_repeats_per_direction"] == repeats
+    assert len(report["pairs"]) == 4 * repeats
+    assert len(report["closures"]) == 1 + 4 * repeats
+    np.testing.assert_allclose(
+        report["fit"]["content_motion_px_per_stage_unit"], matrix, atol=1e-10
+    )

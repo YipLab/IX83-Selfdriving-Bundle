@@ -19,16 +19,8 @@ hand-eye = [
     "opencv-python-headless>=4.8", "tifffile==2025.1.10",
 ]
 oxiserial = ["oxiserial==0.2.0"]
-rtaspt-check = [
-    "tifffile==2025.1.10", "pyyaml==6.0.2",
-    "msgspec>=0.21.1", "psygnal>=0.15.1", "tqdm==4.67.1",
-]
-rtaspt-controller-check = [
-    "ix83-acquisition[rtaspt-check]", "pandas>=2.2,<3",
-    "scipy==1.15.1", "scikit-image==0.25.1", "opencv-python>=4.11.0.86",
-    "matplotlib==3.10.3", "trackpy>=0.7,<0.8",
-    "ruamel.yaml>=0.18", "qtpy>=2.4,<3", "PyQt6>=6.7,<7",
-]
+rtaspt-handoff = ["pyyaml==6.0.2"]
+visualization = ["matplotlib==3.10.3"]
 
 [dependency-groups]
 dev = ["pytest==9.1.1", "ruff==0.16.10", "mypy==2.4.0", "ophyd==1.11.2"]

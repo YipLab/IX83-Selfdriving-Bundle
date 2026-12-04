@@ -452,6 +452,7 @@ def validate_hand_eye_bindings(
     camera: PycroManagerSnapDetector,
     x_probe_um: float,
     y_probe_um: float,
+    repeats_per_direction: int = 1,
     mode_context: dict[str, str],
 ) -> None:
     """Read-only preflight for the bounded startup calibration composition."""
@@ -469,6 +470,12 @@ def validate_hand_eye_bindings(
         for v in (x_probe_um, y_probe_um)
     ):
         raise ValueError("probe offsets must be finite and positive")
+    if (
+        isinstance(repeats_per_direction, bool)
+        or not isinstance(repeats_per_direction, int)
+        or repeats_per_direction < 1
+    ):
+        raise ValueError("repeats_per_direction must be a positive integer")
     if not mode_context or any(
         not isinstance(key, str) or not key or not isinstance(value, str) or not value
         for key, value in mode_context.items()
@@ -529,6 +536,7 @@ def pycromanager_hand_eye_calibration_plan(
     mode_context: dict[str, str],
     x_probe_um: float = 10.0,
     y_probe_um: float = 10.0,
+    repeats_per_direction: int = 1,
     registration_roi_yxhw_px: tuple[int, int, int, int] | None = None,
     registration_preprocessing: str = "none",
     md: dict[str, Any] | None = None,
@@ -546,6 +554,7 @@ def pycromanager_hand_eye_calibration_plan(
         camera=camera,
         x_probe_um=x_probe_um,
         y_probe_um=y_probe_um,
+        repeats_per_direction=repeats_per_direction,
         mode_context=mode_context,
     )
     return planner_plans.hand_eye_calibration_plan(
@@ -554,6 +563,7 @@ def pycromanager_hand_eye_calibration_plan(
         camera=camera,
         x_probe_um=x_probe_um,
         y_probe_um=y_probe_um,
+        repeats_per_direction=repeats_per_direction,
         coordinate_frame=coordinate_frame,
         mode_context=mode_context,
         registration_roi_yxhw_px=registration_roi_yxhw_px,

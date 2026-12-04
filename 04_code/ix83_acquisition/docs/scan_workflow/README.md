@@ -74,12 +74,14 @@ Remove-Item Env:PYTHONPATH
 The `03_external/sample_search/src` entry above tests planner source directly; it is an
 explicit planner-development override, not how the host normally imports `planner`.
 
-See [scan usage](../../../../03_external/sample_search/docs/scanning_usage.md) for real
-device selection and target lists. This CLI is an acquisition-host launcher.
+See the [bounded scan workflow](demo_scan_workflow.md) for explicit device
+selection and confirmed target boundaries. This CLI is an acquisition-host launcher.
 The library does not orchestrate the flow. Typed host requests and results now define
 the bundle execution seam; a future Redsun host can bind those recipe/data contracts
 through its own adapter while keeping one command authority.
 The separate, snap-only [Bluesky/Pycro-Manager binding](bluesky_pycromanager_adapter.md)
 wraps a caller-owned Core and is currently fake-Core tested; it is not a
 continuous-capture or physical-acceptance adapter.
-PV/IOC publishing and RTASPT live-view attachment remain future integrations.
+This compatibility launcher has no PV/IOC publication or RTASPT live-view
+attachment. The primary Redsun application owns the separate implemented
+managed-service and injected-processing path; see its [architecture](../../../../03_external/redsun-searching-is-imaging/docs/architecture.md).
