@@ -8,8 +8,7 @@ The original handoff recorded the searching/imaging app at
 `a774530ba9a7624fc6cf9c5aba24059c9ce002d5` on
 `refactor/refactor_core`. Both revisions are local commits. Publish both
 software branches before another host retrieves the bundle pin. The app gitlink
-was subsequently updated for Redsun 0.18.5; uncommitted local AOTF service work
-is not included in that pin.
+was subsequently updated for Redsun 0.18.5 and the persistent AAAOTF service.
 
 The app targets Redsun 0.18.5 and Ophyd-async 0.21.5, following AHT's 0.18
 migration. The upgrade has not yet passed a full regression suite or physical

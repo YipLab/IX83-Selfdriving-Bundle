@@ -12,6 +12,12 @@ and optional transport code are implemented; 488 nm hardware qualification and
 calibration acceptance remain pending. This record concerns the ix71 system;
 the IX83 laser and Arduino shutter profile remains separate.
 
+The [persistent AOTF service plan](ix71_system_bundle_setup_plan.md#persistent-aotf-service-plan-2026-11-19)
+keeps the existing Ophyd-async-to-PVA connection shown below. The standalone
+mode gives the ix71 AOTF process an instrument-owned lifecycle and lets each
+Redsun session attach through the native service declaration. This mode has
+passed loopback validation with a fake Core.
+
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontSize": "22px"}, "themeCSS": ".nodeLabel { font-size: 22px; } .cluster-label .nodeLabel { font-size: 22px; } .edgeLabel { font-size: 17px; }"}}%%
 flowchart LR
