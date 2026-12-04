@@ -1,7 +1,7 @@
 # IX83-Automation architecture flowchart
 
-**Isolated AOTF calibration utility (2026-10-24):** the bundle-owned
-[`04_code/aotf_calibration`](../04_code/aotf_calibration/README.md) CLI owns
+**Historical isolated AOTF calibration utility (2026-10-24):** the former
+`04_code/aotf_calibration` CLI (absent from this checkout) owned
 bounded MDS RF commands and PM100USB/S120C measurements only during a separate
 operator-supervised calibration. Other owners of these resources must be
 stopped. The current primary path leaves 488 nm laser state externally
@@ -9,7 +9,8 @@ controlled and records it as the incident illumination. Optional native MMCore
 OBIS/Sapphire control remains a separate mode. The caller-injected optical
 engine creates no RunEngine and has no mechanical shutter authority. Simulation
 and optional transport code are implemented; 488 nm hardware qualification and
-calibration acceptance remain pending.
+calibration acceptance remain pending. This record concerns the ix71 system;
+the IX83 laser and Arduino shutter profile remains separate.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontSize": "22px"}, "themeCSS": ".nodeLabel { font-size: 22px; } .cluster-label .nodeLabel { font-size: 22px; } .edgeLabel { font-size: 17px; }"}}%%

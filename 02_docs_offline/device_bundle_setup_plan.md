@@ -2,12 +2,18 @@
 
 ## IX83 and APR software handoff (2026-11-18)
 
-The bundle pins the searching/imaging app at
+The original handoff recorded the searching/imaging app at
 `b14879bf8e61809cbd194207efbaf0bebff99d9a` on
 `feat/device_bundle_composition` and RTASPT at
 `a774530ba9a7624fc6cf9c5aba24059c9ce002d5` on
 `refactor/refactor_core`. Both revisions are local commits. Publish both
-software branches before another host retrieves the bundle pin.
+software branches before another host retrieves the bundle pin. The app gitlink
+was subsequently updated for Redsun 0.18.5; uncommitted local AOTF service work
+is not included in that pin.
+
+The app targets Redsun 0.18.5 and Ophyd-async 0.21.5, following AHT's 0.18
+migration. The upgrade has not yet passed a full regression suite or physical
+acceptance.
 
 The app includes the split planner, Redsun 0.17 camera/stage/storage contracts,
 PI Z support, recorded temporal APR and the parallel IX83 native Ludl/Sapphire
@@ -20,6 +26,9 @@ Supply IX83's calibrated unbinned specimen sampling through
 `snap_unbinned_pixel_size_um`; preserve sensor pitch, objective/relay
 magnification, live ROI/binning and calibration identity with the deployment.
 IX71 retains its ASI, VMM-D1 and optional PI composition.
+AAAOTF belongs to the separate `ix71-system` profile and is not part of the
+IX83 laser and Arduino shutter profile. See the
+[ix71 AOTF record](ix71_system_bundle_setup_plan.md#aotf-calibration-preparation-2026-10-23).
 
 RTASPT owns the experimental array-only APR estimator. The Redsun
 [recorded-data host](../03_external/redsun-searching-is-imaging/docs/temporal_apr.md)
@@ -51,20 +60,17 @@ authorized camera, shutter and bounded stage commissioning.
 
 ## Primary acquisition foundation (2026-10-15)
 
-**AOTF calibration preparation (2026-10-23):** the parent bundle now contains
-an isolated [AOTF zero-order calibration module](../04_code/aotf_calibration/README.md)
+**Historical ix71 AOTF calibration preparation (2026-10-23):** an isolated
+AOTF zero-order calibration module was prepared
 for MDSnC and PM100USB/S120C. It sweeps one isolated laser at a time, selected
 manually or through optional MMCore OBIS 405/640 and Sapphire 488/561 bindings,
 records zero-order minima and RF-power curves, and keeps device construction
-opt-in. It is a standalone instrument calibration executor, used only while
-other owners of those resources are stopped; future Redsun integration remains
-planned. Physical control and calibration acceptance are pending; the current
+opt-in. It was a standalone instrument calibration executor, used only while
+other owners of those resources were stopped. That module is absent from this
+checkout; Redsun now implements an AAAOTF shutter service. Physical calibration
+acceptance remains pending; the current
 hardware context and open gates belong to the
 [ix71 setup plan](ix71_system_bundle_setup_plan.md#aotf-calibration-preparation-2026-10-23).
-The [Redsun transfer contract](../04_code/aotf_calibration/REDSUN_TRANSFER.md)
-maps the prepared laser/AOTF/meter engine to application-owned service clients,
-Presenter plans and callbacks without adding another RunEngine or adopting the
-legacy IX83 laser command dialects for these newly identified heads.
 
 The copied `03_external/redsun-mimir/` repository is established as
 [`03_external/redsun-searching-is-imaging/`](../03_external/redsun-searching-is-imaging/README.md).
