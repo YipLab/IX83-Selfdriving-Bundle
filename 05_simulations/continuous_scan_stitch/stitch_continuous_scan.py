@@ -1408,6 +1408,21 @@ def main() -> int:
         "--tyx-dtype", choices=("uint16", "float32"), default="uint16",
         help="storage dtype for --export-tyx; uint16 is ~3.7x smaller at 0.5 DN quantisation",
     )
+    parser.add_argument(
+        "--no-advance-bias-correction", dest="correct_advance_bias", action="store_false",
+        help=("skip scaling the per-pair steps to match long-baseline advance; adjacent-pair "
+              "estimates read ~7%% short on slow scans and the error accumulates"),
+    )
+    parser.add_argument(
+        "--advance-model", choices=("constant", "per-pair"), default="constant",
+        help=("constant: place every pair at the long-baseline velocity (default; removes the "
+              "small-shift bias and the accumulated cross-track noise); per-pair: keep the "
+              "measured steps, only rescaled"),
+    )
+    parser.add_argument(
+        "--advance-baseline-frames", type=int, default=200,
+        help="frame separation for the long-baseline advance anchors (default 200)",
+    )
     parser.add_argument("--export-tyx", action="store_true",
                         help="write every acquired frame on the common registered panorama canvas as TYX")
     parser.add_argument("--pcc-upsample", type=int, default=1,
@@ -1874,6 +1889,109 @@ def main() -> int:
     # doubles every apparent translation; the canvas origin must advance by the
     # negated sum. Verified on the TetraSpeck rolling movie: the doubled form
     # reproduced each bead every 2 x advance px instead of collapsing it.
+    # Adjacent-pair estimates are biased toward zero at small displacements, and their
+    # scatter accumulates. Measured on the speed_5_7 scan: per-pair ECC reads 1.376
+    # px/frame, a 200-frame baseline reads 1.496 and a kymograph reads 1.499; the
+    # cross-track per-pair terms also sum to -8 px over 300 planes although the
+    # cross-track kymograph shows 0.002 px/frame, i.e. no real drift at all.
+    #
+    # A long-baseline registration measures both components without that bias, because
+    # its displacement is large. ``windowed`` (the default) measures the speed in
+    # overlapping long-baseline windows, so it also follows the ~1 % speed variation that
+    # a single constant vector cannot, and interpolates the result to per-frame steps.
+    advance_model_info: dict[str, object] = {"status": "disabled", "model": args.advance_model}
+    if args.correct_advance_bias and len(steps) > 2 * args.advance_baseline_frames:
+        try:
+            baseline = int(args.advance_baseline_frames)
+            pair_median = np.median(steps, axis=0)
+            pair_speed = float(np.hypot(pair_median[0], pair_median[1]))
+
+            def long_velocity(first: int) -> tuple[np.ndarray, float]:
+                dx_long, dy_long, peak_long = pcc_neighbor(
+                    np.asarray(movie[first], dtype=np.float32),
+                    np.asarray(movie[first + baseline], dtype=np.float32), 1, 10,
+                )
+                return np.array([float(dx_long), float(dy_long)]) / baseline, float(peak_long)
+
+            centres: list[float] = []
+            velocities: list[np.ndarray] = []
+            step = max(20, baseline // 2) if args.advance_model == "windowed" else max(
+                1, (len(steps) - baseline) // 6)
+            for window_start in range(0, len(steps) - baseline - 1, step):
+                velocity, peak = long_velocity(window_start)
+                if peak > 1e-4:
+                    centres.append(window_start + baseline / 2.0)
+                    velocities.append(velocity)
+            if len(velocities) >= 2 or (velocities and args.advance_model == "constant"):
+                velocity_array = np.asarray(velocities, dtype=np.float64)
+                if args.advance_model == "windowed" and len(centres) >= 3:
+                    frames_axis = np.arange(len(steps), dtype=np.float64) + 0.5
+                    profile = np.stack([
+                        np.interp(frames_axis, np.asarray(centres), velocity_array[:, 0]),
+                        np.interp(frames_axis, np.asarray(centres), velocity_array[:, 1]),
+                    ], axis=1)
+                    modelled_speed = float(np.hypot(*np.median(profile, axis=0)))
+                    if pair_speed > 1e-6 and 0.85 <= modelled_speed / pair_speed <= 1.15:
+                        steps = profile
+                        advance_model_info = {
+                            "status": "applied",
+                            "model": "windowed long-baseline velocity profile",
+                            "windows": int(len(centres)),
+                            "baseline_frames": baseline,
+                            "window_step_frames": step,
+                            "velocity_x_range_px": [round(float(velocity_array[:, 0].min()), 4),
+                                                    round(float(velocity_array[:, 0].max()), 4)],
+                            "velocity_y_range_px": [round(float(velocity_array[:, 1].min()), 4),
+                                                    round(float(velocity_array[:, 1].max()), 4)],
+                            "per_pair_median_px": [round(float(pair_median[0]), 4),
+                                                   round(float(pair_median[1]), 4)],
+                            "effective_median_px": [round(float(np.median(profile[:, 0])), 4),
+                                                    round(float(np.median(profile[:, 1])), 4)],
+                        }
+                        logger.info("Advance model windowed: %d windows of %d frames; vx %.4f..%.4f, "
+                                    "effective median %.4f px/frame against per-pair %.4f",
+                                    len(centres), baseline,
+                                    float(velocity_array[:, 0].min()), float(velocity_array[:, 0].max()),
+                                    float(np.median(profile[:, 0])), float(pair_median[0]))
+                    else:
+                        advance_model_info = {"status": "rejected",
+                                              "reason": "windowed speed outside 0.85-1.15 of per-pair"}
+                        logger.warning("Advance model rejected: windowed %.4f vs per-pair %.4f",
+                                       modelled_speed, pair_speed)
+                elif args.advance_model == "constant":
+                    velocity = np.median(velocity_array, axis=0)
+                    modelled_speed = float(np.hypot(velocity[0], velocity[1]))
+                    if pair_speed > 1e-6 and 0.85 <= modelled_speed / pair_speed <= 1.15:
+                        steps = np.repeat(velocity[None, :], len(steps), axis=0)
+                        advance_model_info = {
+                            "status": "applied",
+                            "model": "constant velocity from long baselines",
+                            "long_baseline_velocity_px": [round(float(velocity[0]), 5),
+                                                          round(float(velocity[1]), 5)],
+                            "per_pair_median_px": [round(float(pair_median[0]), 4),
+                                                   round(float(pair_median[1]), 4)],
+                            "baseline_frames": baseline,
+                            "anchors_used": int(len(velocities)),
+                        }
+                        logger.info("Advance model constant: v=(%.4f, %.4f) px/frame against per-pair "
+                                    "(%.4f, %.4f)", velocity[0], velocity[1],
+                                    pair_median[0], pair_median[1])
+                    else:
+                        advance_model_info = {"status": "rejected",
+                                              "reason": "long-baseline speed outside 0.85-1.15 of per-pair"}
+                elif args.advance_model == "per-pair":
+                    velocity = np.median(velocity_array, axis=0)
+                    modelled_speed = float(np.hypot(velocity[0], velocity[1]))
+                    if pair_speed > 1e-6:
+                        steps = steps * (modelled_speed / pair_speed)
+                        advance_model_info = {"status": "applied",
+                                              "model": "per-pair steps rescaled",
+                                              "scale": round(modelled_speed / pair_speed, 5)}
+            else:
+                advance_model_info = {"status": "unavailable", "reason": "no usable anchors"}
+        except Exception as exc:  # a diagnostic must not break the stitch
+            advance_model_info = {"status": "failed", "detail": f"{type(exc).__name__}: {exc}"}
+            logger.warning("Advance model failed: %s", exc)
     origins = np.vstack((np.zeros(2), -np.cumsum(steps, axis=0)))
     frame_height, frame_width = movie.shape[1:]
     tile_rois: list[tuple[int, int, int, int]] = []  # integer source crop x, y, width, height
@@ -2319,6 +2437,7 @@ def main() -> int:
                      "interpretation": "Nominal slit width equals median measured frame advance; slit reconstruction uses a per-frame width."},
         "median_advance_um_if_ome_calibrated": step_um,
         "scan_axis_alignment": scan_axis_info,
+        "advance_bias_correction": advance_model_info,
         "lsf_estimate": lsf_info,
         "motion_lsf_model": motion_lsf_info,
         "deconvolution": deconvolution_info,

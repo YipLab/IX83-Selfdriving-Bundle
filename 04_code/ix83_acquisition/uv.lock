@@ -362,7 +362,8 @@ dependencies = [
 
 [package.optional-dependencies]
 hand-eye = [
-    { name = "redsun-planner", extra = ["registration"] },
+    { name = "opencv-python-headless" },
+    { name = "tifffile" },
 ]
 ome = [
     { name = "tifffile" },
@@ -375,28 +376,11 @@ pycromanager = [
     { name = "pycromanager" },
     { name = "pyjavaz" },
 ]
-rtaspt-check = [
-    { name = "msgspec" },
-    { name = "psygnal" },
+rtaspt-handoff = [
     { name = "pyyaml" },
-    { name = "tifffile" },
-    { name = "tqdm" },
 ]
-rtaspt-controller-check = [
+visualization = [
     { name = "matplotlib" },
-    { name = "msgspec" },
-    { name = "opencv-python" },
-    { name = "pandas" },
-    { name = "psygnal" },
-    { name = "pyqt6" },
-    { name = "pyyaml" },
-    { name = "qtpy" },
-    { name = "ruamel-yaml" },
-    { name = "scikit-image" },
-    { name = "scipy" },
-    { name = "tifffile" },
-    { name = "tqdm" },
-    { name = "trackpy" },
 ]
 
 [package.dev-dependencies]
@@ -409,31 +393,19 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "ix83-acquisition", extras = ["rtaspt-check"], marker = "extra == 'rtaspt-controller-check'" },
-    { name = "matplotlib", marker = "extra == 'rtaspt-controller-check'", specifier = "==3.10.3" },
-    { name = "msgspec", marker = "extra == 'rtaspt-check'", specifier = ">=0.21.1" },
+    { name = "matplotlib", marker = "extra == 'visualization'", specifier = "==3.10.3" },
     { name = "numpy", specifier = "==1.26.4" },
-    { name = "opencv-python", marker = "extra == 'rtaspt-controller-check'", specifier = ">=4.11.0.86" },
+    { name = "opencv-python-headless", marker = "extra == 'hand-eye'", specifier = ">=4.8" },
     { name = "ophyd", marker = "extra == 'pycromanager'", specifier = "==1.11.2" },
     { name = "oxiserial", marker = "extra == 'oxiserial'", specifier = "==0.2.0" },
-    { name = "pandas", marker = "extra == 'rtaspt-controller-check'", specifier = ">=2.2,<3" },
-    { name = "psygnal", marker = "extra == 'rtaspt-check'", specifier = ">=0.15.1" },
     { name = "pycromanager", marker = "extra == 'pycromanager'", specifier = "==1.0.2" },
     { name = "pyjavaz", marker = "extra == 'pycromanager'", specifier = "==1.2.8" },
-    { name = "pyqt6", marker = "extra == 'rtaspt-controller-check'", specifier = ">=6.7,<7" },
-    { name = "pyyaml", marker = "extra == 'rtaspt-check'", specifier = "==6.0.2" },
-    { name = "qtpy", marker = "extra == 'rtaspt-controller-check'", specifier = ">=2.4,<3" },
+    { name = "pyyaml", marker = "extra == 'rtaspt-handoff'", specifier = "==6.0.2" },
     { name = "redsun-planner", directory = "../../03_external/sample_search" },
-    { name = "redsun-planner", extras = ["registration"], marker = "extra == 'hand-eye'", directory = "../../03_external/sample_search" },
-    { name = "ruamel-yaml", marker = "extra == 'rtaspt-controller-check'", specifier = ">=0.18" },
-    { name = "scikit-image", marker = "extra == 'rtaspt-controller-check'", specifier = "==0.25.1" },
-    { name = "scipy", marker = "extra == 'rtaspt-controller-check'", specifier = "==1.15.1" },
+    { name = "tifffile", marker = "extra == 'hand-eye'", specifier = "==2025.1.10" },
     { name = "tifffile", marker = "extra == 'ome'", specifier = "==2025.1.10" },
-    { name = "tifffile", marker = "extra == 'rtaspt-check'", specifier = "==2025.1.10" },
-    { name = "tqdm", marker = "extra == 'rtaspt-check'", specifier = "==4.67.1" },
-    { name = "trackpy", marker = "extra == 'rtaspt-controller-check'", specifier = ">=0.7,<0.8" },
 ]
-provides-extras = ["ome", "pycromanager", "hand-eye", "oxiserial", "rtaspt-check", "rtaspt-controller-check"]
+provides-extras = ["ome", "pycromanager", "hand-eye", "oxiserial", "rtaspt-handoff", "visualization"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -1120,18 +1092,32 @@ dependencies = [
     { name = "numpy" },
 ]
 
-[package.optional-dependencies]
-registration = [
-    { name = "opencv-python-headless" },
-]
-
 [package.metadata]
 requires-dist = [
     { name = "bluesky", specifier = ">=1.14.6" },
-    { name = "numpy", specifier = ">=1.24" },
-    { name = "opencv-python-headless", marker = "extra == 'registration'", specifier = ">=4.8" },
+    { name = "numpy", specifier = ">=1.24,<2.5" },
 ]
-provides-extras = ["registration"]
+
+[package.metadata.requires-dev]
+coverage = [{ name = "coverage", specifier = ">=7.6" }]
+dev = [
+    { name = "coverage", specifier = ">=7.6" },
+    { name = "mypy", specifier = ">=2.0" },
+    { name = "ophyd", specifier = ">=1.11" },
+    { name = "pillow", specifier = ">=10" },
+    { name = "prek", specifier = ">=0.5.4" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "ruff", specifier = ">=0.16.9" },
+    { name = "towncrier", specifier = ">=24.8" },
+]
+lint = [
+    { name = "prek", specifier = ">=0.5.4" },
+    { name = "ruff", specifier = ">=0.16.9" },
+]
+test = [
+    { name = "pillow", specifier = ">=10" },
+    { name = "pytest", specifier = ">=8" },
+]
 
 [[package]]
 name = "referencing"

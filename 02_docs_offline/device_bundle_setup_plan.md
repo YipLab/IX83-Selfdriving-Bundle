@@ -1,24 +1,392 @@
 # IX83-Automation device bundle setup plan
 
+## APR documentation and publication recheck (2026-12-09)
+
+Source identities and dependency selections remain as recorded in the 8 December
+recheck below. No new closing evidence was identified for the exact-build,
+optical/budget, exposure-pose or scientific-fidelity gates. The latest available
+remote monitor entry is 8 December; this review makes no fresh remote-status
+claim and proposes no integration.
+
+The public APR capture-manifest contract still contained a private treadmill's
+fallback counts, reference residual and implied recovery acceptance. The exact
+original is now preserved in the
+[parent-owned review archive](../08_session_logs/20261209T_daily_documentation_review/README.md).
+The contract now states the implemented conditional behavior: RTASPT's
+`robust_cost` samples each reference surface using integer stage normalization
+minus canvas displacement and candidate correction. Missing support or any
+non-finite sample in a required correction grid returns `stage_fallback` with
+`unsupported_grid_coverage`; disagreement need not affect every frame. A declared
+stage-linear placement changes the canvas placement while retaining recorded slit
+support. It does not guarantee estimability, signal fidelity or optical acceptance.
+
+Next: on identified corrected-source APR outputs, review placement provenance,
+per-reference/window support and fallback reasons before comparing images on
+common support. Keep reference contamination, recovered-versus-weighted pixels,
+drift and temporal fidelity as separate gates. Existing exact-build qualification
+retains priority. Source/configuration privacy cleanup and fresh distribution
+build/link audits still require separate authorization; unchanged existing archives
+cannot demonstrate that cleaned documentation has shipped. Missing ix71/checklist
+records remain unresolved. This recheck adds documentation evidence only.
+
+<a id="current-documentation-and-publication-recheck-2026-12-07"></a>
+
+## Current documentation and publication recheck (2026-12-08)
+
+The source identities, dependency selections and open physical gates in the
+6 December recheck below remain unchanged. The app checkout still has local
+changes beyond `9267ae9b33631ba7e3f122cb845cdb4d45600f2a`; neither source
+inspection nor the unchanged lock qualifies an installed build or resolves the
+older saved suite's failure and 16 errors. The later 7 December laser records
+below add bounded protocol evidence, but do not close brake-budget applicability,
+optical targeting, independent scale,
+exposure-associated pose or APR temporal-fidelity gates.
+
+The 7 December review found further private registration, detector and pooled-flat
+benchmarks in RTASPT's public changelog, registration guide and module map.
+Their exact original passages are preserved in the
+[parent-owned review archive](../08_session_logs/20261207T_daily_documentation_review/README.md).
+Public text now describes software contracts without those dataset outcomes.
+The changelog's claim that PCC and ECC share a sign convention was also wrong:
+PCC returns an alignment shift, while ECC returns a template-to-input warp;
+negate the PCC translation to construct the ECC seed. This is a coordinate
+conversion, unrelated to the stale external ECC script's bug. Full-tile slit
+composition is implemented; the earlier changelog's absence claim was stale.
+The pooled-flat module map now distinguishes resident, histogram and CPU paths;
+the generic library's fallback does not satisfy the integrated survey's
+GPU-required policy.
+
+The Redsun parity matrix understated implemented survey/review calibration and
+mode/service binding checks, including the broom footprint path. Its changelog
+still named core 0.17.0 although metadata/lock select 0.18.5; both statements
+are corrected without claiming current runtime parity or physical acceptance.
+The shutter's 35 ms declaration is a reference default to qualify, not a measured
+travel specification. No component boundary or command authority changed.
+
+The [7 December monitor](redsun_external_update_monitor.md#audit-2026-12-07-0758-americanew_york-1258-utc)
+records core PR #351 merged at `a85aaa044114cd504a6656e186aab25d07818d6b`,
+head `7bf2310de8615ea654595a36f1a4fe933c37028a`, as a `uv.lock`-only
+filelock 4.2.12 to 4.3.0 update outside the locked core 0.18.5 release.
+The official [PR page](https://github.com/redsun-acquisition/redsun/pull/351),
+read 2026-12-07, confirms the merge and dependency versions; exact identities
+and lock-only scope are attributed to the monitor. Keep it deferred for a
+separately authorized lock review; no acquisition fix or local adoption follows.
+
+The later [two-laser declaration record](../08_session_logs/20261207T_ix83_two_laser_gui/README.md)
+and [Sapphire HP live-service record](../08_session_logs/20261207T_ix83_488_sapphire_hp_dialect/README.md)
+supersede the unattempted 488 protocol check for that local profile. The latter
+JSON records diode-state changes behind a closed gate and a concurrent shutter
+command's host completion, not optical emission, shutter edge timing or
+sample-plane power. GUI relaunch/row confirmation remains pending. Its focused
+test counts and reported pre-change PVA comparison remain historical claims for
+that change set, not a green current full suite or a newly diagnosed PVA cause.
+The initial incomplete commissioning draft and the populated two-laser profile
+are distinct; qualify the selected profile rather than treating missing values
+in the older draft as absent from every profile.
+
+Public laser guidance and changelog passages now retain the implemented dialect
+contract while their private head observations, timing and launch incident are
+preserved in the [8 December review archive](../08_session_logs/20261208T_daily_documentation_review/README.md).
+Per-resource locking avoids the ordinary laser/shutter queue, but a shutter
+request following a recorded channel failure acquires that channel's lock for
+recovery. Failed-open cleanup can also wait for a channel lock. There is no
+unconditional shutter latency guarantee. HP enable confirmation omits measured
+power; the shared closed-gate warning branch can still return without confirming
+diode-on. Require the actual recorded outcome, not request completion alone.
+
+The [8 December monitor](redsun_external_update_monitor.md#audit-2026-12-08-0758-americanew_york-1258-utc)
+adds incoming core PR #352 (workflow tooling, head
+`813fd5488591af333fd01b36a7bf15f0069ba9d1`) and #353 (lock proposal, head
+`427b4fd09e57cc97130afd66e193e41474ed9a30`); exact heads/scope are attributed
+to that monitor. The official [PR #353](https://github.com/redsun-acquisition/redsun/pull/353)
+and [Ophyd-async v0.22.0 notes](https://github.com/bluesky/ophyd-async/releases/tag/v0.22.0),
+audited 2026-12-08, confirm the proposed 0.21.5 to 0.22.0 update and breaking
+motion/flyer lifecycle changes. The release resolves to
+`9905b28dc75c308759f1757c000766b1e6426349`. Local `MMAxis`, `BoundedMMAxis`
+and headless `FakeAxis` still define `movable_logic`; the bounded logic defines
+`stop`. Before any dependency refresh, review the `logic`/`ensure_stopped`
+transition, stage-before-prepare and interruption/unstage behavior across device
+adapters, fixtures and host-composed plans. This is a concrete compatibility
+gate, not a reproduced runtime failure. Both PRs remain deferred; metadata and
+lock still select Ophyd-async 0.21.5 and Redsun 0.18.5. No adoption occurred.
+
+Next: exact-build qualification and the existing optical/budget/APR gates retain
+priority. Under separate software/packaging authorization, remove private source
+docstrings/configuration and development-cache build inputs, then rebuild and
+audit distribution contents and standalone links. Existing artifacts are not
+proof of the cleaned documentation being shipped. Missing ix71/checklist records
+remain recovery blockers. This review adds static documentation evidence only.
+
+<a id="current-source-and-evidence-recheck-2026-12-06"></a>
+
+## Prior source and evidence recheck (2026-12-06)
+
+Bundle HEAD, app gitlink, app checkout, planner and RTASPT revisions remain as
+recorded on 5 December below; the app has further uncommitted Ludl adaptive,
+braking, placement/series and view changes. Its lock still selects Redsun 0.18.5,
+Ophyd-async 0.21.5 and planner `c0eff86b984c759545d04f1e4c75964232114ea6`.
+Installed identity and current-tree full-suite qualification remain open. The
+5 December remote monitor is the latest available entry; this review makes no
+new remote-status assertion or integration proposal.
+
+The [physical Ludl probe record](../08_session_logs/20261205T_ix83_561_ludl_brake_probe_physical/README.md)
+now reports 26 completed motion-only probes across ramp and cruise matrices,
+with resume/return and profile-restoration records. The saved matrix JSONs
+contain 16 and 10 results respectively. This supersedes “first physical budget
+unattempted” for those recorded profiles only. It does not qualify illumination,
+image-triggered braking, optical targeting or the full adaptive workflow. The
+record documents a failed pre-fix halt attempt and a subsequent source change;
+keep those attempts distinct. Its reported focused checks are historical to that
+local change set, not a replacement for current-build/full-suite evidence.
+High-speed rows have runway/endpoint limitations, and reverse-direction coverage
+is sparse; do not extrapolate their stop budget to another profile or geometry.
+
+Source inspection found a material binding gap: `execute_ludl_broom_brake_on_bright`
+checks only the loaded budget's `mechanism == "ludl-halt"`, not hardware identity,
+controller-profile equality, calibration, direction, age or operating-speed
+compatibility. The lead calculation adds the recorded stop distance unchanged
+to current-speed latency and margin; it does not scale that distance to the
+current speed. Leading-band selection also assumes stage-X motion maps onto
+image rows with the coded direction. Review budget provenance and mode/axis
+geometry before any separately authorized image-triggered lane. Software binding
+and refusal coverage for mismatched same-family budgets remain next steps.
+
+The [run-14 record](../08_session_logs/20261205T_ix83_561_treadmill_14/README.md)
+now exists and describes corrected-source APR/base-series plans, placement rails,
+strip-end support fill and comparisons on a shared canvas. Treat its results as
+recorded-data evidence on its identified inputs. Numerical similarity and reported
+zero fallbacks do not establish biological-event fidelity or current physical
+acceptance. This documentation review did not open images or rerun processing.
+Retain the corrected-source run-13 scope, operator/optical target review,
+independent scale and exposure-associated pose gates from the prior recheck.
+
+Next: qualify exact source/lock/install and the unresolved suite failures; review
+same-family brake-budget binding and runway/direction limitations; then review
+run-14 image/support/fidelity evidence and select the base-series drift policy.
+The continuous lane reads the live camera buffer; combinational reconstruction
+of moving and dwell frames remains planned. Public documentation incident prose
+was detached into [this private review](../08_session_logs/20261206T_daily_documentation_review/README.md).
+Source/configuration/docstring cleanup, clean distribution provenance and missing
+ix71/checklist records remain open. No hardware or runtime acceptance is added.
+
+<a id="current-source-and-evidence-recheck-2026-12-05"></a>
+
+## Prior source and evidence recheck (2026-12-05)
+
+This recheck supersedes the current-state claims of the 4 December section below.
+Bundle HEAD/index are unchanged: the app gitlink remains
+`7cc789dd84925ec8e8f6f4ab875cb39375567a06`, but the app checkout is now
+`9267ae9b33631ba7e3f122cb845cdb4d45600f2a`, with additional uncommitted APR
+and lane-placement changes and an untracked pass-source preparation module.
+The app metadata uses planner `rev = "c0eff86"`; its lock resolves
+`c0eff86b984c759545d04f1e4c75964232114ea6`, now matching the bundle planner
+checkout. Redsun 0.18.5 and Ophyd-async 0.21.5 remain selected. RTASPT remains
+`a4b6012e1861e121e41566dbc15e0fa151aaac55` with local changes. None of these
+source/lock facts proves installed identity; no pin was changed in this review.
+
+The [saved suite](../08_session_logs/20261204T_full_test_run_01/README.md) at
+`f25c8fe` records 1,794 passed, 42 skipped, one failure and 16 errors. Its
+surviving log confirms the counts and camera child startup errors including
+`Gain` readback `3` versus required `3-Sensitivity`. The earlier assertion that
+all errors were sandbox artifacts is unsupported. Investigate property
+normalization/required-property compatibility and the live-stream stop/completion
+failure separately; a framework root cause is not established. This was an older
+tree than today's checkout, not a green suite or physical acceptance.
+
+The app now implements stage-family traverse policy, length/step-adjusted coverage
+gates, pose-clock rate selection and explicit camera startup properties. These
+are software controls, not exposure-associated pose or physical qualification.
+APR producer/parser now distinguish full-sensor and delivered binned ROI and
+prefer recorded active-support slit intervals, with recomputation for older builds.
+Reviewed declarations and exact-support checks remain required; do not rewrite
+original sidecars to satisfy the superseded unbinned-only rule. The untracked
+pass-source helper and local estimator backend/worker changes need qualification
+before becoming a supported handoff. This is not a new device-command authority.
+
+The [run-13 record](../08_session_logs/20261204T_ix83_561_treadmill_13/README.md)
+now designates `apr_manifest_v16` / `apr_out_v11` as its corrected-source attempt.
+Earlier raw-source APR products are invalid for comparison and listed as deleted;
+their estimated-frame percentages and sharpness comparisons do not qualify the
+replacement. The record reports seven acquired loops with six used for reconstruction
+and a short final lane. Review the designated products, reference contamination,
+fallbacks, source identities and temporal fidelity before a scientific claim.
+This documentation review did not inspect images or rerun processing. The 4 December
+survey's operator/optical target acceptance and independent scale remain open.
+
+The [5 December monitor](redsun_external_update_monitor.md#audit-2026-12-05-0804-americanew_york-1304-utc)
+records Mimir PR #68 head `4dccf92a8e3a46029bf37677f10967f6d9134477` as
+an incoming lock-only dependency proposal. The official
+[PR page](https://github.com/redsun-acquisition/redsun-mimir/pull/68), read
+2026-12-05, confirms its open status and six proposed dependency updates; exact
+head identity and lock-only scope are attributed to the monitor. Keep it deferred,
+outside the adopted Mimir baseline and current app lock. Existing post-0.18.5
+CLI/report and deferred web review gates remain unchanged; no integration occurred.
+
+Next: qualify the exact checkout/lock/installed extras and RTASPT provisioning,
+resolve the suite failures, then review corrected-source APR and operator/optical
+targeting. Detach remaining private source/configuration/docstring content under
+separate software authorization, then audit fresh distributions and standalone
+links. Existing distributions changed since yesterday: today's wheel has 237
+members and sdist 2,096, including `.uv-cache` dependency source trees. The
+sdist also has a missing CI-workflow link; neither artifact has qualified build
+provenance for today's checkout. Exclude development caches and recheck shipped
+content/links during separately authorized packaging work. [Today's review](../08_session_logs/20261205T_daily_documentation_review/README.md)
+archives the detached documentation incidents. No runtime or hardware acceptance
+is added by these documentation corrections.
+
+<a id="current-source-and-evidence-recheck-2026-12-04"></a>
+
+## Prior source and evidence recheck (2026-12-04)
+
+This recheck supersedes current-state claims in the dated November and
+1–3 December audits below; their results remain scoped to their recorded trees.
+Bundle HEAD is `bc509d4e460352499ea190f24dd831c15ae1679b`; index and checkout
+agree on app `7cc789dd84925ec8e8f6f4ab875cb39375567a06`, RTASPT
+`a4b6012e1861e121e41566dbc15e0fa151aaac55` and planner
+`c0eff86b984c759545d04f1e4c75964232114ea6`. The app metadata and lock select
+Redsun **0.18.5** and Ophyd-async **0.21.5**; its planner Git revision remains
+`659996c435f5713f26dcae757a80f24bb9645938`. Local uncommitted software changes
+are additional to these identities. November handoff counts do not qualify this
+new dependency set, installed builds or working tree. Persistent AAAOTF attachment
+is an ix71 software addition; it does not extend IX83's optics composition.
+
+The [3 December calibration](../08_session_logs/20261203T_ix83_brightfield_mode_03/README.md)
+passed recorded numerical writer gates for its named mode and binding, with
+independent physical scale still open. The
+[4 December chain](../08_session_logs/20261204T_ix83_561_chain_01/README.md)
+recorded survey acquisition, an in-session checkpoint timeout, offline checkpoint
+recovery and a separate-session automatic decision/revisit. Its 0.1033 reported-µm
+result is stage-position agreement with one requested target, not optical landing
+accuracy. `landing3.json` also reports an image-space diagnostic of 55.9196 µm,
+using 15.2446 px/µm derived from native-pixel column norms despite the 2×2 capture.
+Review target identity, segmentation, binning and image-placement conventions
+before interpreting that diagnostic physically. Operator page review, optical
+target verification, repeatability and independent stage scale remain open.
+No single-session or operator-reviewed chain acceptance follows from this record.
+
+Prioritize exact-build regression after the core upgrade and local geometry
+changes, then the operator catalogue/page check and optical targeting diagnosis.
+For recorded APR, supply reviewed geometry/reference/settings declarations and
+resolve the chain record's full-sensor/binned-ROI sidecar contract before conversion;
+do not repair original evidence or relax the parser as a documentation task.
+The portable doctor validates saved inputs only, not live device readiness.
+
+The [4 December monitor](redsun_external_update_monitor.md#audit-2026-12-04-0807-americanew_york-1307-utc)
+records post-release main `65124500e06c3dcfa4bac21633bed918d95cf628`:
+CLI PR #349 merged at `80ea8a3d99f2430b002ee460b8f48d259747a009`
+(head `63708a54c3b5837e704c98529afd86459da097a5`) and report PR #350
+merged there at `65124500e06c3dcfa4bac21633bed918d95cf628`
+(head `621feeae713adba40d0d9c0e0ad4e8d3a0803386`). Official
+[PR #349](https://github.com/redsun-acquisition/redsun/pull/349) and
+[PR #350](https://github.com/redsun-acquisition/redsun/pull/350) pages were read
+on 2026-12-04 and confirm merged status and the described CLI/report changes;
+full identities and audit-time latest-release status remain attributed to the monitor.
+These changes are outside locked 0.18.5. Before adoption, qualify argparse option
+removals, UTF-8 JSON/stdout isolation, `redsun_version`, `refusals` and component
+`notes`, removed report fields, service suggestions and schema refusals against
+every report consumer. Do not require an `undecided` report field removed by #350.
+Draft web PR #327 head `8687af99a7bf64242683e9684ac978a001ca790e`
+remains deferred under existing command, authentication/origin and lifecycle gates.
+
+Publication remains blocked by private source/configuration/docstring content and
+stale distributions. The new `camera_geometry.py` docstring includes instrument
+measurements; detach them into the private bundle during separately authorized
+source cleanup. Existing artifacts predate the current lock and working tree;
+inspect fresh wheels/sdists and standalone links only after cleanup. This review
+performs documentation checks only and changes no acceptance gate or source pin.
+
+## IX83 detector-noise reference (2026-12-03)
+
+The operator designated `E:/noise/MED_frames_1024.tif` for later detector-noise
+subtraction. This host-local reference is a single 1024 × 1024 float32 TIFF,
+SHA-256 `7ab3188ee54fbf50bdc7cef7888555e28707970392b9f3b00bc7fcbe1122e7a0`.
+Use it as the candidate additive noise map for compatible IX83 processing and
+retain the path and digest in processing provenance. Its dimensions match the
+2×2 capture recorded on 2026-12-03. On 2026-12-03 the operator confirmed it
+was made with the current IX83 camera and matching 2×2 binning, 1024 × 1024
+ROI, 10 ms exposure and gain. Retain that operator confirmation in provenance
+and recheck the mode and sensor-coordinate alignment before later use.
+
+### Hand-eye sampling belongs to each profile
+
+Redsun's `hand_eye_delivered_pixels_per_micrometre` Presenter setting is an
+optional, deployment-owned override; null uses the fitted hand-eye scale. IX83
+uses null for the 2026-12-03 2×2 fit. Historical ix71 records cite 5.47 px/µm,
+but their owning setup record is missing here; use that override only after
+recovering the record and confirming its calibration and camera mode. Do not
+copy the ix71 override into IX83. A change from the former global default to
+profile-specific configuration requires requalification of existing ix71
+workflows.
+
+The latest 2026-12-03 IX83 bright-field 2×2/10 ms repeat produced a 12-pair fit
+with 0.721 px RMSE. Its [hand-eye record](../08_session_logs/20261203T_ix83_brightfield_mode_03/hand_eye_calibration.json)
+passed the software scan-preflight writer gates for the named camera mode and
+stage signal sources, and supersedes the prior 0.364 px fit for this profile.
+This is not independent stage-scale or physical revisit acceptance. See the
+[run record](../08_session_logs/20261203T_ix83_brightfield_mode_03/README.md).
+The 20 counts/reported-µm conversion remains provisional.
+
+### Camera binning and native-pixel placement (2026-12-03)
+
+The hand-eye calibration record's `pixel_to_stage` maps **native sensor pixel
+offsets to reported stage micrometres**. Binning is separate metadata, not already
+folded into that matrix. For the software-gated IX83 record
+`hand-eye-892181a36630752c`, the delivered-pixel matrix is
+`pixel_to_stage @ diag(binning)` with 2×2 binning; canvas image placement uses its
+negated inverse. This is a coordinate-convention conversion, not the stale ECC
+script's historical sign bug.
+
+`prepare_snap_detection_canvas` broke that contract. It inverted
+`pixel_to_stage` and used the result directly as a delivered-pixel placement, so
+in the 2026-12-03 5×5 survey a 30 µm stage step landed 444 px apart instead of
+the measured 232 px (7.73 px/µm from phase correlation against 7.87 px/µm in the
+calibration). The defect was a roughly doubled 2× placement in the stage canvas
+only: the registration path on the same frames and calibration already placed a
+30 µm step at 231–235 px.
+
+The canvas fix has landed in the Redsun app working tree as an uncommitted local
+change on `7cc789dd84925ec8e8f6f4ab875cb39375567a06`.
+`prepare_snap_detection_canvas` now scales the inverted matrix by the calibration
+record's `binning`
+([canvas_plans.py](../03_external/redsun-searching-is-imaging/src/redsun_searching_is_imaging/presenter/canvas_plans.py)),
+which applies the same binning term as the saved-review checkpoint placement
+([review_storage.py](../03_external/redsun-searching-is-imaging/src/redsun_searching_is_imaging/acquisition/review_storage.py)).
+The regenerated canvas is 1974×1918 px at 7.87 px/µm. That agreement is a scale
+check against the mosaic record, not a physical revisit acceptance.
+
+**Working-tree implementation rechecked 2026-12-04:** the app now contains the
+`snap_camera_binning_xy` Presenter parameter, `camera_geometry.py` resolution
+helpers and call sites in canvas, saved-review and live snap plans. An explicit
+profile declaration takes precedence, a calibration record supplies the fallback,
+and disagreement is refused. Live snap preflights compare a declared value with
+the camera readback. This supersedes the earlier absent-key observation.
+The helper and synthetic test source were inspected, not executed; source
+presence does not qualify all plan paths, the installed build or live refusal.
+Qualify explicit/fallback/asymmetric binning and profile/calibration/live mismatch
+cases before relying on this uncommitted change.
+
 ## IX83 and APR software handoff (2026-11-18)
 
 The original handoff recorded the searching/imaging app at
 `b14879bf8e61809cbd194207efbaf0bebff99d9a` on
 `feat/device_bundle_composition` and RTASPT at
 `a774530ba9a7624fc6cf9c5aba24059c9ce002d5` on
-`refactor/refactor_core`. Both revisions are local commits. Publish both
-software branches before another host retrieves the bundle pin. The app gitlink
-was subsequently updated for Redsun 0.18.5 and the persistent AAAOTF service.
+`refactor/refactor_core`. Both revisions are available on their respective
+remote feature branches. The bundle also pins the planner source checkout at
+`c0eff86b984c759545d04f1e4c75964232114ea6`. The app lock independently installs
+the planner at `659996c435f5713f26dcae757a80f24bb9645938`, an ancestor of that
+checkout. Use the locked dependency when qualifying the app.
 
-The app targets Redsun 0.18.5 and Ophyd-async 0.21.5, following AHT's 0.18
-migration. The upgrade has not yet passed a full regression suite or physical
-acceptance.
+The app gitlink was subsequently updated for Redsun 0.18.5 and the persistent AAAOTF service. The app targets Redsun 0.18.5 and Ophyd-async 0.21.5; full regression and physical acceptance remain pending.
 
-The app includes the split planner, Redsun 0.17 camera/stage/storage contracts,
+The app includes the split planner, camera/stage/storage bindings now targeting Redsun 0.18.5,
 PI Z support, recorded temporal APR and the parallel IX83 native Ludl/Sapphire
 session. Follow the [IX83 profile guide](../03_external/redsun-searching-is-imaging/docs/ix83_ludl_sapphire.md).
 IX83 uses its Sapphire 488 on COM6 at 19,200 baud with the operator-confirmed
-20–190 mW command range from `LaserUI.bsh`. Its optics service owns the
+20–190 mW command range from `LaserUI.bsh`. The head is a Coherent Sapphire **HP
+200 mW** unit with its own firmware (`sapphire_hp` dialect): prompt-off
+handshake only, two-line replies, `?L` state reads and no usable measured-power
+readback. Its optics service owns the
 Arduino shutter. Complete the local shutter port, acknowledgement mode and
 protocol/wiring record, Ludl mapping/envelope, camera mode and storage root.
 Supply IX83's calibrated unbinned specimen sampling through
@@ -27,7 +395,7 @@ magnification, live ROI/binning and calibration identity with the deployment.
 IX71 retains its ASI, VMM-D1 and optional PI composition.
 AAAOTF belongs to the separate `ix71-system` profile and is not part of the
 IX83 laser and Arduino shutter profile. See the
-[ix71 AOTF record](ix71_system_bundle_setup_plan.md#aotf-calibration-preparation-2026-10-23).
+[ix71 setup-record recovery gate](#missing-ix71-setup-record).
 
 RTASPT owns the experimental array-only APR estimator. The Redsun
 [recorded-data host](../03_external/redsun-searching-is-imaging/docs/temporal_apr.md)
@@ -57,6 +425,460 @@ source path; an older installed RTASPT distribution will lack this API.
 Re-run the offline profile and APR tests on that host before separately
 authorized camera, shutter and bounded stage commissioning.
 
+The 2026-11-18 Windows recheck passed 56 focused Redsun tests, including the
+real RTASPT estimator and the mocked IX83 profile, and 21 RTASPT estimator
+tests. The app environment was refreshed from its lock after the old planner
+installation blocked collection. See the [handoff validation record](../08_session_logs/20261118T_ix83_apr_handoff_preflight/README.md).
+
+### IX83 re-setup preflight
+
+Work from the app's [IX83 session YAML template](../03_external/redsun-searching-is-imaging/docs/examples/ix83_ludl_sapphire.template.yaml)
+and [optics JSON template](../03_external/redsun-searching-is-imaging/docs/examples/ix83_488_sapphire.json).
+Keep completed deployment files local to the IX83 host.
+
+This checkout has a local commissioning draft in `persist/ix83-redsun/`.
+It carries the archived IX83 port map and the 100× TIRF sampling of
+0.065 µm/px at 1×1. The native 20 counts/µm command scale is provisional.
+The two startup reference counts and travel envelope remain unset, and the
+optics flags require instrument-side verification. Offline loading succeeded
+with mock declarations, and the actual draft was refused before service startup.
+
+The same directory now also carries a **two-laser native-Ludl GUI profile**
+(`ix83-native-ludl-two-laser.yaml` with `ix83-optics-488-561.json`): the
+`ix83-native-ludl-ascii` session declares both the 488 and 561 optics channels,
+the light widget builds one row per laser, and the profile uses the working
+run-14 stage values (COM22 115200, reference counts and a ±1000 µm envelope)
+with the 488 and 561 laser entries behind the shared Arduino shutter. Its
+offline check confirms both device declarations and both optics channels
+without starting a service or Qt window. A live 2026-12-07 check then
+identified the 488 head as a Coherent Sapphire **HP 200 mW** unit on its own
+firmware: the prompt-off handshake is the only setup line, replies start with a
+bare CRLF, `?L` reads 0/1, `?STA` reads 3 standby / 4 laser-on, `?HID` and
+`?MAXLP` answer (220 mW) while `?MINLP` is unsupported, and `?P` stays at the
+2.4–2.5 mW dark level with the diode on, so it is not an emission readback.
+Emission behind the closed shutter reached state 4 and returned to 3; no
+sample-plane power measurement was made. The first GUI launch failed on this
+firmware difference (`state ''` after the ix71 handshake lines) and on shutter
+commands queueing behind laser confirmations; both are fixed and pinned by the
+`sapphire_hp` dialect and per-resource serialisation. See the
+[Sapphire HP dialect record](../08_session_logs/20261207T_ix83_488_sapphire_hp_dialect/README.md)
+and the [two-laser GUI record](../08_session_logs/20261207T_ix83_two_laser_gui/README.md).
+The 488 head identity, status and handshake are now verified; a calibrated
+sample-plane power measurement, shutter edge timing and physical acceptance
+remain open.
+
+| Profile area | Reference | Confirm for the re-setup |
+| --- | --- | --- |
+| Native Ludl XY | COM22 and 115200 8N2 in the [Ludl baud record](../08_session_logs/20261019T_ludl_baud115200_readonly_verify/README.md) | Installed controller and framing, signed counts-to-µm mapping and reference, startup position and bounded travel envelope. |
+| PVCAM and storage | `PVCAM` / `Camera-1` in the session template | Camera identity, selected MMCore adapter, live ROI, binning, exposure and writable local capture root. |
+| Specimen sampling | `snap_unbinned_pixel_size_um` in the session template | Calibrated unbinned sampling for the installed sensor, objective and relay, with a calibration ID and mode-matched hand-eye record. |
+| Sapphire and Arduino shutter | Historical 488 nm settings in the optics JSON and [IX83 optics record](ix83_laser_shutter_migration.md) | Shutter port and acknowledgement mode, 488 shutter routing, shutter-off state and applicable interlock and cleanup behavior; the 488 head's HP firmware/handshake and state readback are verified from 2026-12-07, a calibrated sample-plane power readback and shutter edge timing are not. |
+
+Use the offline profile regression to check the declared services, available
+plans and shutter routing. For recorded APR, start with a full-sensor corrected
+`float32` TYX capture and explicit reference manifest. Keep baseline, APR
+candidate and rolled control together for review. Physical commissioning starts
+with separate authorization and one device at a time alongside mocks. Use the
+confirmed calibration and envelope for the first bounded XY check, and keep
+Micro-Manager disconnected from devices owned by the Redsun session.
+
+## Documentation recheck (2026-11-18)
+
+The local bundle HEAD is `b6ef4f1f5171c46bae531f62b5f60e9b09b6a5f2`;
+its app, planner and RTASPT gitlinks match the handoff revisions above. The
+app declares and locks Redsun `0.17.0` and a Git planner dependency at
+`659996c435f5713f26dcae757a80f24bb9645938`. The planner checkout/gitlink
+`c0eff86b984c759545d04f1e4c75964232114ea6` therefore does not identify the
+app's installed planner. The compatibility host still declares a non-editable
+local planner path and NumPy `1.26.4`. The handoff's 56 app and 21 RTASPT tests
+are focused mock/replay evidence; full-suite, GPU, PVA, physical IX83 and
+biological acceptance do not follow from them.
+
+The [18 November remote monitor](redsun_external_update_monitor.md#audit-2026-11-18-0800-americanew_york)
+is a discovery record. Its descriptions of these pins as incoming work are
+remote-integration dispositions, not a replacement for this local handoff.
+The Git planner reference is portable at the source-reference level; independent
+package release, standalone installation/CI and reviewed artifact provenance
+remain separate gates. Core mainline sharedbox and spawned-pool work remains
+deferred; adopting core 0.17 does not adopt later mainline transport changes.
+
+### Documentation follow-up (2026-11-19)
+
+Local HEADs, gitlinks and dependency declarations remain as recorded above.
+The [19 November monitor](redsun_external_update_monitor.md#audit-2026-11-19-0802-americanew_york)
+reports core v0.18.0 at `e70435faf4a1da3f6e0a0ad5ded525a9450ff058`
+and post-release main `7eb314a8233751ee90f7d959566e89e6c1e9e1eb`.
+These are discovery identities from that audit, not dependencies adopted here;
+the app still locks 0.17.0. Direct release-page retrieval during this review
+was unavailable, so no independent remote verification is claimed.
+Before considering an upgrade, review dependency floors, sharedbox schema
+compatibility and service-exit/reconnect/shutdown behavior, spawned-worker
+serialization/crash cleanup, view titles and session/storage/plan error handling.
+Require owning-repository software and installed-build evidence before a pin change;
+physical acceptance remains separate.
+
+Further private timelapse shutter measurements and broom replay outcomes were
+archived in the [19 November documentation review](../08_session_logs/20261119T_daily_documentation_review/README.md)
+before detachment from public guides. The public changelog still contains other
+local measurements and instrument incidents; complete a contract-only editorial
+pass before rebuilding publication artifacts. Source/configuration cleanup and
+fresh wheel/sdist audits remain open, as do the missing records below.
+
+### Documentation follow-up (2026-11-20)
+
+The [20 November monitor](redsun_external_update_monitor.md#audit-2026-11-20-0758-americanew_york)
+records core v0.18.1 at `9d53caff93f65bd7136c602dcd27c0d651a64261`
+and post-release main `b8a399157faf92d50088668151d3dab3cb3a96d5`.
+It reports `redsun.qt.StatusBarItem` and view `placement: status_bar`, with
+order following declaration. Direct official release-page retrieval was
+unavailable during this review; these remain attributed discovery identities.
+The app still locks 0.17.0. Review this UI composition API alongside the 0.18
+compatibility/lifecycle gates above; status-bar placement needs configuration,
+widget order and host UI checks before any parity claim. No upgrade is adopted.
+
+The [20 November private review](../08_session_logs/20261120T_daily_documentation_review/README.md)
+preserves further changelog head measurements, survey geometry, camera cadence,
+hand-eye outcomes and local launcher incidents before detachment. Remaining
+changelog incidents and shipped source/configuration details still block
+publication clearance; retain exact source/lock/build identities and inspect
+fresh wheel/sdist contents and standalone links after separately scoped cleanup.
+No destination, physical or biological acceptance gate changed.
+
+### Documentation follow-up (2026-11-21)
+
+Local handoff HEADs, gitlinks and the app's core 0.17.0 / Git planner lock
+remain unchanged. The [21 November monitor](redsun_external_update_monitor.md#audit-2026-11-21-0806-americanew_york)
+records open Mimir development-tool PR #65 at
+`b60377c28a35eb3dab7fbb30a0409e9ad9eebf13`. Treat it as deferred discovery
+until merge and app-specific lock/tool review; it is neither adopted nor
+runtime feature evidence. Direct official PR retrieval was unavailable in this
+review, so no independent remote verification is claimed.
+
+The [21 November private review](../08_session_logs/20261121T_daily_documentation_review/README.md)
+preserves further changelog shutter/stage incidents, reconstruction benchmarks
+and sandbox outcomes before detachment. The current strip builder marks
+`mode_validated` true for registered mode or slit `band_width_factor >= 3`;
+the former changelog's registered-only statement was stale. This internal flag
+and its historical note do not qualify a new route, sample or instrument.
+Continue source/configuration/docstring and remaining documentation review,
+then fresh wheel/sdist and standalone-link audits. Existing archives remain
+blocked; destination, physical and biological acceptance gates are unchanged.
+
+### Missing ix71 setup record
+
+`02_docs_offline/ix71_system_bundle_setup_plan.md`, named by the root conventions
+and older summaries, is absent from this checkout and its tracked file list.
+Recover the owning record and reconcile it with current profiles before using
+historical ix71 summaries as commissioning authority. Do not reconstruct an
+accepted configuration from those summaries. The [environment inventory](python_environment_inventory.md)
+preserves dated observations; the handoff above owns the current IX83 preparation.
+The referenced `04_code/aotf_calibration/` module and transfer contract are
+also absent, along with several ix71 session/notebook records named in the
+README. Recover those inputs before claiming reproducible AOTF preparation or
+ix71 acceptance. Historical descriptions below do not establish their presence
+in this checkout.
+
+### Publication follow-up
+
+**Rechecked 2026-12-03:** handoff HEADs/gitlinks and the app's core 0.17.0 /
+Git planner lock remain unchanged. The [1 December monitor](redsun_external_update_monitor.md#audit-2026-12-01-0759-americanew_york-1259-utc)
+supersedes the incoming status recorded below for core PR #338:
+
+- Released v0.18.5 resolves to `97bf06b4e47c9eee9046fc5cb9bfaff333fb5eb9`
+  (published 2026-11-30 18:51:51 UTC). The monitor reports keyed
+  `BoxDeviceMap`/`BoxDeviceVector` access, shared-box setpoint/readiness changes
+  and `AllServed` deprecation for removal in 0.19.0. A scoped app source,
+  tests and documentation search found no use of those three names. Review
+  service/discovery, readiness, setpoint and shutdown compatibility before
+  adopting the new APIs; this search does not qualify transitive core behavior.
+- PR #338 is now merged after that release, at
+  `c6ec5399e8fb9aaca7e3996bba1f451b9db9d845` (2026-12-01 10:58:17 UTC),
+  head `e3d4fe6d6a5de196e446536dcbd9c1f23c03f12a`. Constructor descriptions,
+  value checking and `redsun describe` are mainline-only in this audit, outside
+  v0.18.5. Review app session-factory introspection, report/schema compatibility,
+  describe/check problem ordering and stopped-build/key-path diagnostics.
+- PR #345 is also post-release mainline, merge
+  `7982265d55e34c70ab00ef31601d311fc9ed06d1` (merged 2026-12-01 12:48:26 UTC).
+  The monitor identifies `0240772fd611f7507773f6080ad10034e71b1cb6` as skipping
+  unreadable manifest formats. Qualify supported/unsupported manifest versions,
+  diagnostics and plugin discovery before relying on this behavior.
+
+The [2 December monitor](redsun_external_update_monitor.md#audit-2026-12-02-0757-americanew_york-1257-utc)
+adds post-v0.18.5 manifest work: PR #346 merge
+`8c8a910f590836e253c423c658d715c08f6cf5b8` (head
+`bb32295b4eea5ba8aa632d28ee341402e2ce938c`) and PR #347 merge/main at that audit
+`cae03245c2a4312bd7db96ba4041a8ae2b8336d7` (head
+`d247e0eaad282004f9b61ddfc9f7f850aecc1277`). Review manifest descriptions,
+service-description exclusion from constructor values, view-title precedence
+and suggested-service resolution. Qualify zero/one/multiple service suggestions,
+unresolved-device diagnostics and describe/check JSON compatibility on the
+identified source/lock/build before adoption; suggestions do not establish
+hardware identity or permission to start a service. These merges remain outside
+the released v0.18.5 identity above and locked core 0.17.0.
+
+The [3 December monitor](redsun_external_update_monitor.md#audit-2026-12-03-0807-americanew_york-1307-utc)
+records post-v0.18.5 session-stop PR #348 merged at
+`0b9725fe1b5b7d58bdebaf14bb8433689677450d` (head
+`76de5757042e8656976fe5532c695c9a903ad170`, merged 2026-12-02 15:06:25 UTC).
+It reports thread-safe `Session.request_stop()`, interrupted-build service cleanup,
+Qt modal/menu shutdown handling, shutdown-release failure reporting and
+`redsun run --stop-on-stdin-close`. Before adoption, qualify stop requests during
+build and active execution, repeated requests, service-release failure visibility,
+normal-host Qt exit and stdin/pipe loss on the exact installed build. A shutdown
+request or process exit does not establish a completed physical stop or safe
+optical state. Core remains locked at 0.17.0; this is discovery, not adoption.
+The monitor also records open non-draft argparse CLI PR #349 at
+`219027408c5f3aa49a8e9fc49423bcbac92f804c` (2026-12-03 audit), proposing
+JSON-only command output and option removals. Keep this incoming work deferred
+pending CLI stability and launcher/report compatibility review.
+Direct official PR #348/#349 retrieval was unavailable in this review; these
+identities and behavior remain attributed to the monitor.
+
+The [3 December private review](../08_session_logs/20261203T_daily_documentation_review/README.md)
+corrects slit-compaction documentation against source: mixed sets can finish by
+adopting one agreed recorded band when pending frames, axis and advances fit it;
+disagreeing recorded bands with pending stores are refused. The all-banded
+shortcut reports `already_banded` without checking agreement or re-verifying
+pixels. Pixel comparison samples up to `verify_frames` frames (default three),
+alongside shape, dtype, band metadata and advance-array shape checks. Per-store
+replacement can leave a `partial` report; it is not a set-wide transaction and
+does not guarantee recovery after a store/sidecar swap failure. Qualify mixed
+and all-banded inputs, sampled verification and interrupted replacement on
+disposable recorded copies before relying on this path. Source docstrings still
+contain the stale refusal claim and private route measurements; their cleanup
+requires a separately authorized software pass. No compaction was performed.
+
+Exact upstream status and behavior above remain attributed to the monitor:
+independent official PR #346/#347 retrieval was unavailable in this review. Require
+owning-repository software checks and installed-build evidence before adoption.
+Draft web PR #327 remains deferred; no dependency or command-authority change.
+The [2 December private review](../08_session_logs/20261202T_daily_documentation_review/README.md)
+preserves additional warmup, pair-registration, braking and illumination
+measurements before detachment from the public changelog. Fixed-map correction
+requires an explicit camera-calibration or noise-map input; neither is loaded
+automatically, and absence is recorded as `fixed_map_applied: false`.
+Qualify map/mode compatibility, overlap-seed refusal/retry, telemetry freshness,
+stop completion and illumination/exposure readbacks before reusing those paths.
+Sampled telemetry and setpoint checks do not establish physical stopping distance,
+exposure-associated pose or emitted optical power. Remaining source/docstring
+cleanup and fresh artifact/link audits still gate publication.
+The [1 December private review](../08_session_logs/20261201T_daily_documentation_review/README.md)
+records this static audit and unchanged historical artifact blockers.
+
+The [30 November private review](../08_session_logs/20261130T_daily_documentation_review/README.md)
+preserves route measurements and revisit-launch history before detachment from
+the public changelog. Frame-derived route endpoints and commanded schedules
+retain distinct provenance. The endpoint helper checks numeric pairs but does
+not itself reject non-finite values; qualify that refusal boundary before trusting
+derived geometry. Reviewed-revisit chains compose calibration loading, camera
+settings and revisit in order; they do not establish landing acceptance.
+Throughput reporting accepts a non-empty arm list, not exactly three arms, and
+derives rates from supplied positive finite frames, seconds and area. It does not
+measure or independently verify common valid support or elapsed-time provenance.
+Qualify these inputs and chain early-failure behavior on an identified build.
+Remaining private documentation and separately scoped source/configuration/
+docstring cleanup, then fresh distribution/link audits, still gate publication.
+
+**Rechecked 2026-11-29:** handoff HEADs/gitlinks and the app's core 0.17.0 /
+planner `659996c435f5713f26dcae757a80f24bb9645938` lock are unchanged.
+The latest available remote monitor is the 28 November audit below; this review
+does not refresh remote refs or change its discovery/adoption dispositions.
+The app README now states its exact Git planner revision instead of asserting
+that it is public `main`; branch membership is not established by a locked hash.
+
+The [29 November private review](../08_session_logs/20261129T_daily_documentation_review/README.md)
+preserves repeat-strip, parked-series, stage-state and panorama measurements and
+incidents before detachment from the public changelog. Repeat duration is checked
+between passes, not a hard wall-clock deadline. The dark-pass heuristic does not
+distinguish a closed light path from an empty specimen. Series analysis uses a
+declared interval per sampled row, without multiplying by `frame_stride`; resolve
+the intended time basis before interpreting strided-input slopes. It does not use
+an exposure clock. Panorama translation uses
+image-placement offsets; affine ECC returns a reference-to-moving matrix, which
+the host inverts for moving-to-reference placement. This is a coordinate-convention
+conversion, unrelated to the stale ECC script's sign bug. Verify direction,
+truncation, heuristic behavior and both transform paths on an identified build
+before reusing their outcomes. Source/docstring cleanup and fresh archive audits
+remain required; no physical, scientific or publication gate changed.
+
+**Rechecked 2026-11-28:** local HEADs/gitlinks and the app's core 0.17.0 /
+Git planner lock are unchanged. The [28 November monitor](redsun_external_update_monitor.md#audit-2026-11-28-0803-americanew_york-1303-utc)
+records incoming core PR #338 at `1a86fdcdcc9fc1aaf552786bcc59e0837d7c60c6`:
+constructor-parameter descriptions, `redsun describe`, constructor-value checks
+and stopped-build/key-path diagnostics. Its open, non-draft status and exact
+identity are attributed to that audit; direct official PR retrieval cache-missed
+on 28 November. It is not merged/released behavior or adopted by this app.
+Review constructor introspection against app session factories, parameter/schema
+compatibility and invalid-value diagnostics before proposing adoption. Core main
+and v0.18.4 remain as recorded in the 27 November audit. Mimir's new dependency
+PRs #66/#67 remain engineering candidates pending merge and compatibility review.
+
+The [28 November private review](../08_session_logs/20261128T_daily_documentation_review/README.md)
+preserves survey backlash and anchor-return measurements before detachment from
+the public changelog. Source inspection corrects two overstatements: backlash
+restoration can be skipped when prior values are unreadable or differ per axis,
+and the revisit return allows four commands total, updating each target by
+subtracting the latest residual. The 0.5 um per-axis readback criterion is a
+software predicate, not calibrated physical accuracy. Qualify restoration
+outcomes and return refusal on an identified build before physical reuse.
+Remaining public documents and source/configuration/docstrings still require
+review and fresh archive/link audits; no acceptance or publication clearance changed.
+
+**Rechecked 2026-11-27:** handoff HEADs/gitlinks and the app's core 0.17.0 /
+Git planner lock are unchanged. The [27 November monitor](redsun_external_update_monitor.md#audit-2026-11-27-0802-americanew_york-1302-utc)
+records core main `e2560311dc9f6827115493249e64b6f8d3680936` and release
+v0.18.4 at `d3e8bc1ec1b07665a637b4ddab9259b708e03fbd`.
+The [official release page](https://github.com/redsun-acquisition/redsun/releases/tag/v0.18.4)
+was read on 27 November and confirms the configuration-signal value fix:
+`DeviceConfiguration.add` preserves relayed values while a device is added,
+including the value used after a failed readback. This is discovery, not adoption.
+The monitor also records Typer CLI/subcommands, plugin listing, `redsun run`,
+`redsun check`, session-field validation and serving-label/map discovery changes.
+Their PR pages were unavailable during this review; exact heads and merge
+identities remain attributed to the dated monitor. Before any upgrade, qualify
+CLI compatibility, invalid-session refusal, plugin discovery, configuration-value
+preservation and failed-readback behavior alongside the existing lifecycle gates.
+
+Remote Presenter PRs #316–#321 were consolidated into draft PR #327 on
+`feat/web-session`, not merged to core main, according to the monitor.
+Its head is `10ab63bc7c605292090a900193afc224c146054e`; direct PR retrieval
+was unavailable. Retain the API/security/session-authority gates below; do not
+treat feature-branch merges as adoption or enable a remote listener.
+
+The [27 November private review](../08_session_logs/20261127T_daily_documentation_review/README.md)
+preserves report geometry, pair counts, selection timing, illumination and strip
+placement measurements before detachment from the public changelog. Report
+rendering consumes supplied records; it does not independently measure geometry,
+registration, optical power or throughput. The report script recognizes a fixed
+set of grid-step tokens, so new comparison geometries require compatibility
+review before trusting panel matching. Remaining public-document and separately
+scoped source/configuration/docstring cleanup, fresh builds and extracted-link
+audits still block publication. No physical or biological acceptance changed.
+
+**Rechecked 2026-11-26:** local handoff HEADs/gitlinks and the app's core
+0.17.0 / Git planner lock remain unchanged. The latest available monitor is
+25 November; no external refs were refreshed in this documentation review.
+Its draft remote-Presenter and released-core dispositions above remain discovery,
+not adoption.
+
+The [26 November private review](../08_session_logs/20261126T_daily_documentation_review/README.md)
+preserves further public-changelog broom measurements, replay outcomes and
+instrument incidents before detachment. The bounded jog issues one relative
+command and adds no client-side take-up; the old measured-backlash explanation
+was stale. Capture-before-traverse waits for the stored-frame count to increase;
+a tail frame target can time out short. `associate_outside_window` removes the
+telemetry lower-bound filter, while timestamp and bracket checks still apply.
+These options do not establish exposure-associated pose or complete physical
+coverage. Keep their acceptance gates separate from command completion.
+
+The rehearsal skill also references `02_docs_offline/live_cell_readiness_checklist.md`,
+which is absent from this checkout. Recover the owning checklist before using
+its historical gate labels as current readiness authority; do not reconstruct
+acceptance from the skill's run summaries. Publication still requires remaining
+public-document and separately scoped source/configuration/docstring cleanup,
+then fresh wheel/sdist and standalone-link audits. No acceptance gate changed.
+
+**Rechecked 2026-11-25:** local handoff HEADs/gitlinks and the app's core
+0.17.0 / Git planner lock remain unchanged. The [25 November monitor](redsun_external_update_monitor.md#audit-2026-11-25-0757-americanew_york-1257-utc)
+records draft core remote-Presenter PRs #316–#321, with core main
+`89f7b1e2db6f320c7b42454c919c9c3633937fba`; latest recorded release remains
+0.18.2 at `0846d42f0f7594dc4873d1902dfa467076de1cb4`. The monitor retains
+all six exact draft heads and its audit time. Direct official PR retrieval
+cache-missed during this review; this is attributed discovery, not an independent
+remote refresh. These drafts are deferred and are not adopted software contracts.
+
+Before considering this optional frontend, review declared command exposure,
+authentication/origin policy, per-session resource locking and operator policy,
+async view-slot opt-in, HTTP/WebSocket disconnect and cancellation semantics,
+and startup/shutdown cleanup. A remote frontend must preserve one session and
+RunEngine as command authority. Require reviewed API maturity, host-policy fit,
+mock failure-path and installed-build qualification before any adoption; discovery
+does not authorize enabling a listener or remote control. Keep this separate
+from the released storage/readback and post-release widget-lifecycle gates below.
+
+The [25 November private review](../08_session_logs/20261125T_daily_documentation_review/README.md)
+archives further changelog stage/laser incidents before replacing them with
+software contracts. Sapphire enable completion can carry an unconfirmed-emission
+warning; it is not proof of optical state. Configured landing tolerances do not
+qualify positioning accuracy. Existing wheel/sdist privacy findings remain
+blocked pending separately scoped source/configuration/docstring cleanup,
+fresh builds and standalone-link audits. No physical or scientific gate changed.
+
+**Rechecked 2026-11-24:** local handoff HEADs/gitlinks and the app's core
+0.17.0 / Git planner lock remain unchanged. The [24 November monitor](redsun_external_update_monitor.md#audit-2026-11-24-0800-americanew_york-1300-utc)
+reports core v0.18.2 at `0846d42f0f7594dc4873d1902dfa467076de1cb4`,
+published 2026-11-23 13:22:53 UTC. Its writer store-switch completion and
+Presenter readback fixes supersede yesterday's unreleased/changelog-only status.
+Direct official release/PR retrieval cache-missed during this review; these are
+attributed discovery identities, not an independently refreshed release audit.
+The app has not adopted this release. Review multi-store resource-URI completion,
+error propagation, last-value/stale-state indication and shutdown against 0.17.0,
+then require owning-repository and installed-build qualification before a pin change.
+
+The same monitor records post-release plan-widget lifecycle PR #298, head
+`286de68748dfd37db0c3021ddced63c8c9cfbb38`, merged into core main
+`457b1a459a1ea2d10608714c098ca2e4a31efeb8`. Review the corresponding
+plan-page/magicgui container parenting and visibility in the app's custom
+Presenter/view path. Require offscreen ownership/visibility checks and normal-host
+PyQt6 exit verification; do not retry a full GUI from this sandbox. This fix
+postdates 0.18.2. Incoming dependency PRs #299/#300 remain deferred pending merge
+and storage/sharedbox/toolchain compatibility review; they are not adopted here.
+
+The [24 November private review](../08_session_logs/20261124T_daily_documentation_review/README.md)
+preserves further fixed-changelog scale, calibration, registration and broom
+capture measurements before detachment. Public contracts now distinguish
+receipt-time speed estimates and internal strip-mode flags from physical or
+scientific acceptance. Source comments/docstrings, configuration and remaining
+documentation still need review before fresh wheel/sdist and standalone-link
+audits. No physical, biological or publication acceptance gate changed.
+
+**Prior review, 2026-11-23:** root dependency guidance now matches the app's Git
+planner lock and the compatibility host's sibling-path wheel. Missing root
+instruction evidence links are explicitly marked unavailable; recover the original
+records before reusing their historical outcomes. The [23 November review](../08_session_logs/20261123T_daily_documentation_review/README.md)
+preserves the remaining public changelog's local shutter/profile incident before
+detachment. Monitor state below is superseded by the dated update here.
+
+The [23 November monitor](redsun_external_update_monitor.md#audit-2026-11-23-0801-americanew_york)
+reports merged Mimir tooling PR #65 at `6fc737c66511deef3d1b0a815b8766bee1131da7`
+and core main `480d47c2f96f8d6d03374ff209093957a9fbaa34`. Mimir's lock-only
+merge is deferred until app-specific tooling review. Core PR #291 (head
+`7993b402cbc5e3888247791d620abbd60f49fc92`) concerns writer completion on
+store changes; PR #295 (head `6bddfc7f4d605e93be311f76572fb1bcd31ab4f1`)
+concerns the last reported value after Presenter readback failure. Before porting,
+check multi-store completion, error propagation, stale-value indication and
+shutdown against the locked 0.17.0 host. Require owning-repository and
+installed-build evidence. These are attributed, unreleased discovery records:
+direct official-page retrieval cache-missed during this review. PR #296's
+0.18.2 changelog preparation is not a release or adoption. No pins changed.
+
+**Prior review, 2026-11-22:** the handoff HEADs/gitlinks and app core 0.17.0 /
+planner `659996c435f5713f26dcae757a80f24bb9645938` lock remain unchanged.
+The [22 November review](../08_session_logs/20261122T_daily_documentation_review/README.md)
+preserves added/fixed changelog measurements and local incidents before
+replacing them with software contracts. Configurable ASI `counts_per_um` and
+software tolerance defaults do not establish physical scale or accuracy;
+camera-receipt pose association does not establish exposure-associated pose.
+The remote monitor's latest available entry remains 21 November; this review
+does not refresh external refs or change its deferred dispositions.
+
+Complete remaining public-document review and separately authorized
+source/configuration/docstring cleanup before building fresh distributions.
+Inspect wheel and sdist contents and standalone source-archive links; retain
+exact source, lock and artifact hashes. Existing archives remain blocked.
+Destination qualification, missing ix71/AOTF records and physical/biological
+acceptance gates remain open.
+
+Private Sapphire head/port/power measurements and localizer survey results were
+archived in the [private documentation review](../08_session_logs/20261118T_daily_documentation_review/README.md)
+and removed from public Markdown guidance. Shipped example JSON/YAML, source
+comments/docstrings, scripts and historical changelog content still need a
+separately authorized software/configuration publication pass. The Sapphire
+example contains a specific head identity, port, measured limits and a private
+session reference; it is not a portable deployment template. Existing distribution
+archives remain historical and must be rebuilt and audited after that cleanup.
+No environment, software or pin was changed by this review.
+
 ## Primary acquisition foundation (2026-10-15)
 
 **Historical ix71 AOTF calibration preparation (2026-10-23):** an isolated
@@ -69,7 +891,11 @@ other owners of those resources were stopped. That module is absent from this
 checkout; Redsun now implements an AAAOTF shutter service. Physical calibration
 acceptance remains pending; the current
 hardware context and open gates belong to the
-[ix71 setup plan](ix71_system_bundle_setup_plan.md#aotf-calibration-preparation-2026-10-23).
+[missing ix71 setup record](#missing-ix71-setup-record).
+The Redsun transfer contract (`../04_code/aotf_calibration/REDSUN_TRANSFER.md`, unavailable in this checkout)
+maps the prepared laser/AOTF/meter engine to application-owned service clients,
+Presenter plans and callbacks without adding another RunEngine or adopting the
+legacy IX83 laser command dialects for these newly identified heads.
 
 The copied `03_external/redsun-mimir/` repository is established as
 [`03_external/redsun-searching-is-imaging/`](../03_external/redsun-searching-is-imaging/README.md).
@@ -105,7 +931,7 @@ Record exact main and release revisions when reviewing updates; port applicable
 features/fixes with parity evidence. Do not overwrite the derived repository or
 silently integrate upstream branches into its main branch.
 
-**Ownership:** the new repository owns Redsun sessions, presenters/views,
+**Historical establishment ownership (2026-10-15 to 2026-10-21; the handoff above supersedes dependency identities):** the new repository owns Redsun sessions, presenters/views,
 managed device services, device clients and application acquisition composition.
 Preserve upstream typed discovery/wiring, built-in controls, plan maps/actions,
 callback selection, run nesting, ROI/exposure behavior, locks, napari hooks,
@@ -246,7 +1072,7 @@ Historical external documentation audit: 2026-10-04, RTASPT checkout commit `56a
 
 **Python environment ownership:** each independently managed project has its own interpreter environment and lock. The dated machine-local inventory is in [Python environment inventory](python_environment_inventory.md); this covers the primary Redsun app, reusable planner source, temporary IX83 acquisition host, RTASPT, and the upstream source-review checkout. Use Python 3.12 for IX83 bundle operation; Python 3.8 is prohibited. Environment status snapshots do not replace the project lockfiles or establish future runtime health.
 
-**Implemented in this setup:** [ix83_acquisition](../04_code/ix83_acquisition/README.md) is a small local Python package with camera/XYZ-stage protocols, stage-aware mocks, optional Pycro-Manager Core adapters, free-run/finite acquisition lifecycle, bounded preview, cooperative cancellation, capture metadata, channel/timepoint MDA settings and an injectable RTASPT backend adapter. Dependencies are locked locally; no PyPI publication is required. Basic demo ZMQ and hardware-free lifecycle checks pass; physical IX83 acceptance remains unverified.
+**Implemented in this setup:** [ix83_acquisition](../04_code/ix83_acquisition/README.md) is a small local Python package with camera/XYZ-stage protocols, stage-aware mocks, optional Pycro-Manager Core adapters, free-run/finite acquisition lifecycle, bounded preview, cooperative cancellation, capture metadata, channel/timepoint MDA settings and a recorded-plane RTASPT handoff. Its former RTASPT backend-factory integration is historical: that acquisition frontend was removed on 2026-10-17. Dependencies are locked locally; no PyPI publication is required. Basic demo ZMQ and hardware-free lifecycle checks pass; physical IX83 acceptance remains unverified.
 
 **Implemented recording/handoff:** `RunRecorder` writes raw NPY planes incrementally with a checksummed JSONL frame ledger and final run manifest. Cancelled/failed runs retain their recorded prefix; captured and recorded counts remain distinct. Replay supplies actual `YXPlane` objects to RTASPT's `IterablePlaneInput`. RTASPT's original acquisition runner and TIFF writer also passed a check using the local backend, with pixel-identical raw output and matching event counts. This is a local interchange baseline, not a frozen published microscopy format.
 
@@ -397,13 +1223,13 @@ Historical distribution artifacts can still contain earlier private documents;
 publication requires a fresh artifact audit after rebuilding from a reviewed tree.
 
 **Superseded 2026-10-25.** The priorities above are replaced by the single
-[canonical backlog](redsun_rtaspt_integration_next_steps.md#the-ranked-backlog); this section stays as
+[canonical backlog](redsun_rtaspt_integration_next_steps.md#immediate-handoff-priorities-rechecked-2026-11-18); this section stays as
 the 2026-10-21 record. Where its items landed, stated so a reader can follow the move:
 
 - "Resolve terminal-state/anchor-return failure without blind retry" — on the ix71 the anchor now
   returns 0.000 um across repeated plans and an opt-in pose gate refuses unposed placement captures.
   What remains is that a stopped run still reports `success`, which is the presenter/RunEngine
-  stop-result plumbing in [H7](redsun_rtaspt_integration_next_steps.md#h7---operational-robustness).
+  stop-result plumbing in [H7](redsun_rtaspt_integration_next_steps.md#immediate-order).
 - "Review shutter stream timing" — the IX83 561 shutter path is not the current instrument; the ix71
   uses the Sapphire 488 laser as the illumination gate on COM4, and the optical edge is unmeasured on
   both (`A9`-`A11`).

@@ -11,9 +11,10 @@ uv sync --locked --extra ome --extra pycromanager
 uv run --locked --extra pycromanager python scripts/demo_zmq_smoke.py
 ```
 
-The project targets Python 3.12, matching RTASPT. The acquisition runtime stays small: NumPy is required and Pycro-Manager remains an optional extra. RTASPT handoff/controller-check extras mirror its relevant analysis dependencies and constraints. The package is locally installable and is not published on PyPI.
+The project targets Python 3.12. The acquisition runtime requires NumPy and the installed `redsun-planner`
+distribution; Pycro-Manager remains an optional extra. RTASPT handoff is an optional recorded-data integration; it does not acquire devices or add RTASPT as a runtime dependency. The package is locally installable and is not published on PyPI.
 
-On 2026-10-04, the locked `.venv-integration` Python 3.12.13 environment passed the bounded mixed Ludl/PVCAM plus demo-Z hardware smoke check with Pycro-Manager 1.0.2, PyJavaZ 1.2.8 and NumPy 1.26.4. See the [run record](../../08_session_logs/2026-10-04-mixed-hardware-validation-py312.json); this is limited device-operation evidence, not full instrument acceptance.
+On 2026-10-04, the locked Python 3.12.13 environment then named `.venv-integration` passed the bounded mixed Ludl/PVCAM plus demo-Z hardware smoke check with Pycro-Manager 1.0.2, PyJavaZ 1.2.8 and NumPy 1.26.4; that environment is now preserved under the dated backup name `.venv-integration-broken-20261016` rather than as the run environment. See the [run record](../../08_session_logs/20261004/2026-10-04-mixed-hardware-validation-py312.json); this is limited device-operation evidence, not full instrument acceptance.
 
 ## Ported components
 
@@ -26,9 +27,8 @@ On 2026-10-04, the locked `.venv-integration` Python 3.12.13 environment passed 
 - `SequenceRequest` and `start_sequence`: fixed-position native camera sequences, with hardware frame numbers, source timestamps, overflow detection and cancellation that drains the captured prefix.
 - `OMERecorder` and `replay_ome_frames`: bounded concurrent OME BigTIFF recording, pixel/ledger checksums and explicit requested, acquired and written counts.
 - `rtaspt_handoff.rtaspt_planes`: optional replay as actual RTASPT `YXPlane` objects; imports RTASPT only when consumed.
-- `RtasptBackend`: compatibility with RTASPT's injectable `acquire(event)`/`close()`/`update_config()` boundary, without importing RTASPT.
 
-Behavioral references: RTASPT checkout `56a09dd487fc48e267f88605470fea74d54597dd`, inspected 2026-10-04, especially `src/rtaspt/acquisition_contracts.py`, `acquisition.py`, `pycromanager_backend.py` and `live.py`. The local implementation separates acquisition concerns from their original project configuration, analysis and GUI dependencies. Uncommitted frontend hooks in that checkout allow the bundle launcher to supply this package's backend; default RTASPT behavior is retained.
+Historical behavior references: RTASPT checkout `56a09dd487fc48e267f88605470fea74d54597dd`, inspected 2026-10-04, especially `src/rtaspt/acquisition_contracts.py`, `acquisition.py`, `pycromanager_backend.py` and `live.py`. Its backend-factory hooks were removed from RTASPT on 2026-10-17. The local acquisition lifecycle now owns acquisition; the recorded-plane handoff uses RTASPT's current public input types.
 
 ## Fixed-position sequence recording
 
@@ -45,7 +45,7 @@ The API is `controller.start_sequence(SequenceRequest(frames=600, exposure_ms=50
 
 The storage worker performs hashing and TIFF writes independently of capture and lossy preview. A full writer queue, overflow, missing hardware frame number or short sequence fails the run explicitly. OME recording requires fixed shape, dtype, position, channel and target, with contiguous timepoints. Use the existing request/NPY path for general position/channel plans. Native source timestamps have their own clock domain; host transfer timestamps do not measure exposure timing. Final files and manifests are flushed and synced; crash recovery is not transactional.
 
-The real 50 ms test recorded 600/600 full-resolution frames at 19.99 fps over approximately 30 seconds, with no overflow or frame-number gaps. All saved pixel hashes matched, and RTASPT consumed all 600 TYX planes. The writer queue peaked at one frame. A separate cancellation saved and verified 21 frames of a 200-frame request and left the camera stopped with no unread frames. See the [measurement record](../../02_docs_offline/camera_throughput_validation.md). The RTASPT GUI still uses its existing snap/controller path; sequence-aware GUI integration remains planned.
+The real 50 ms test recorded 600/600 full-resolution frames at 19.99 fps over approximately 30 seconds, with no overflow or frame-number gaps. All saved pixel hashes matched, and RTASPT consumed all 600 TYX planes. The writer queue peaked at one frame. A separate cancellation saved and verified 21 frames of a 200-frame request and left the camera stopped with no unread frames. See the [measurement record](../../02_docs_offline/camera_throughput_validation.md). RTASPT removed its camera GUI/controller on 2026-10-17; sequence-aware acquisition GUI composition belongs to the acquisition host.
 
 ## Snapshot finite acquisition
 
@@ -77,27 +77,34 @@ finally:
 
 Stop is cooperative between device calls and during waits. A driver call that blocks past a timeout remains active; the controller retains ownership and rejects new runs until cleanup can finish. Run failure/cancellation does not automatically restore stage position or undo physical actions. Acquisition timestamps describe host call boundaries; stage metadata is supplied position context, not exposure-synchronized telemetry.
 
-The local acquisition-only controller uses fixed MDA snapshots. When hosted through RTASPT, its existing controller refreshes settings between timepoints; the single-detector exposure refresh path has been checked with this backend. The compatibility backend returns pixels unchanged; split/dual detector parity remains unverified. Calibration/registration/SPT logic remains in RTASPT.
+The local acquisition-only controller uses fixed MDA snapshots. In the historical RTASPT frontend, its controller refreshed settings between timepoints; the single-detector exposure refresh path has been checked locally. Calibration/registration/SPT logic remains in RTASPT.
 
-## RTASPT frontend integration
+## RTASPT acquisition removal and recorded-data boundary
 
-The bundle launcher [rtaspt_app.py](scripts/rtaspt_app.py) uses RTASPT's public `cli.main(..., backend_factory=...)` hook. The same factory reaches free-run, calibration snaps and the finite MDA runner. Device construction occurs on the acquisition worker for GUI runs. RTASPT retains processing, Qt event delivery and its higher-level controller; this does not replace that controller with `AcquisitionController`.
+RTASPT removed its camera acquisition frontend and controller on 2026-10-17. The old
+`rtaspt_app.py`, controller-check script and `RtasptBackend` compatibility shim have been
+removed; they targeted APIs no longer present in current RTASPT. Acquisition belongs to
+this host or the Redsun application. RTASPT consumes completed recorded data through its
+public plane-input interfaces and does not issue device commands.
 
-From this package directory, create the separate Python 3.12 integration environment in PowerShell:
+The [historical 2026-10-04 checks](../../02_docs_offline/device_bundle_setup_plan.md)
+remain evidence for that earlier RTASPT revision only. The current data-only handoff
+validator accepts a completed IX83 dataset and checks every checksum-validated plane
+against RTASPT's `IterablePlaneInput` contract. It opens no devices and starts no
+acquisition. RTASPT currently requires NumPy 2.4+ while this host pins NumPy 1.26.4, so
+expose the source checkout for this development check instead of installing both into
+one environment:
 
 ```powershell
-$env:UV_PROJECT_ENVIRONMENT = '.venv-integration'
-uv sync --locked --python 3.12 --extra rtaspt-controller-check
-.venv-integration/Scripts/python.exe scripts/rtaspt_app.py acquire --config configs/rtaspt_mock.yaml
-.venv-integration/Scripts/python.exe scripts/rtaspt_controller_check.py
-Remove-Item Env:UV_PROJECT_ENVIRONMENT
+uv sync --locked --python 3.12 --extra rtaspt-handoff
+$env:PYTHONPATH = (Resolve-Path "..\..\03_external\Realtime-Anisotropy-SPT-Analysis\src").Path
+.venv/Scripts/python.exe scripts/rtaspt_handoff_check.py path/to/completed-recording
+Remove-Item Env:PYTHONPATH
 ```
 
-The default launcher selects local mock camera/XYZ devices and requires `detector_config.type: single`. `--devices demo` explicitly selects Core adapters and rejects any loaded non-Core device outside DemoCamera; it never loads a configuration or permits the mixed real-device profile. Demo mode also needs the `pycromanager` extra in the Python 3.12 environment. Core channel presets must match the YAML or active MMStudio MDA settings.
+Sync the `rtaspt-handoff` extra first for PyYAML.
 
-To use `--gui`, run in an environment containing RTASPT's complete napari/live dependencies and set `acquisition.freerun: true` in the YAML. The existing GUI reads MDA settings from MMStudio even when its camera/stage backend uses local mocks. The check environment above does not install napari, and rendered GUI acceptance remains pending.
-
-On 2026-10-04, the actual RTASPT controller passed free-run/stop followed by three-frame MDA, runtime exposure refresh (10, 20, 20 ms), exact raw pixel comparison and backend cleanup. Targeted RTASPT acquisition/CLI/live/factory tests passed 95 tests with 10 skips under offscreen Qt. RTASPT source Ruff and mypy passed; mypy retains that project's existing configuration and does not check every untyped function body.
+For an OME recording, first sync the optional `ome` extra so `tifffile` is available.
 
 ## Package checks
 
@@ -113,7 +120,18 @@ uv run --locked --extra pycromanager ruff check .
 uv run --locked --extra pycromanager mypy
 ```
 
-Forty-four hardware-free tests pass, Ruff passes and strict mypy passes over all package source. Tests cover stage-aware images and limits, pre-command Core motion-bound rejection, bounded preview with complete callbacks, ownership, cancellation during waits, blocked-driver cleanup, callback failure, multichannel timepoint timing, MDA settings validation, the RTASPT compatibility boundary, dataset collisions, partial/failed recordings and checksum corruption.
+**Validation status (2026-10-17).** `ruff check .` and strict `mypy` both pass over the
+package source (24 files). The suite now collects cleanly: `tests/test_ome_recording.py`
+skips when `tifffile` is absent, and `hand_eye_calibration` imports without OpenCV so a
+missing `hand-eye` extra records a failed analysis instead of aborting at import. Measured
+in `.venv`, which carries no `ome`, `hand-eye` or `visualization` extras:
+56 passed, 1 skipped, 57 errors. Every one of those errors is the same `PermissionError`
+on the sandbox temp root that `tmp_path` needs, so they require a shell with a writable
+and deletable temp directory and are not code failures. `ruff format --check` still
+reports 56 of 67 files needing reformatting; that gate is deliberately not applied yet
+because it would rewrite unrelated in-progress files.
+
+The pre-port tests cover stage-aware images and limits, pre-command Core motion-bound rejection, bounded preview with complete callbacks, ownership, cancellation during waits, blocked-driver cleanup, callback failure, multichannel timepoint timing, MDA settings validation, dataset collisions, partial/failed recordings and checksum corruption.
 
 For demo ZMQ testing, load [ix83_demo_mmconfig.cfg](../02_mmcfg/ix83_demo_mmconfig.cfg) in Micro-Manager, enable its server and stop Live. The check rejects loaded devices outside the DemoCamera library, tests XYZ readback and image capture, then exercises finite recording/replay and free-run cancellation through the worker. Starting position, exposure and binning are restored. The current client passes without a protocol mismatch warning: three direct 512 x 512 uint8 frames, XYZ error within 0.01 um, a three-frame finite run with pixel-identical replay and a cancelled free run. No physical-device acceptance is implied.
 
@@ -142,15 +160,14 @@ The ledger preserves channel, target, request, stage, timepoint and host acquisi
 
 The interchange axis is `QYX`: Q indexes arrivals, independently of T, channel and target metadata. Keep the ledger as context when handing planes to RTASPT. Generic handoff does not automatically adapt TIFF-specific reconstruction consumers or establish a published storage format.
 
-## Actual RTASPT interface check
+## RTASPT recorded-data handoff
 
-The `rtaspt-check` extra contains only the dependencies needed to inspect RTASPT's acquisition/data modules. It does not install its full GUI/analysis distribution. Use a separate Python 3.12 environment as required by the RTASPT checkout:
-
-```powershell
-$env:UV_PROJECT_ENVIRONMENT = "$PWD/.venv-integration"
-uv sync --locked --python 3.12.13 --extra rtaspt-check --no-default-groups
-uv run --locked --python 3.12.13 --extra rtaspt-check --no-default-groups python scripts/rtaspt_handoff_check.py
-Remove-Item Env:UV_PROJECT_ENVIRONMENT
-```
-
-On 2026-10-04, this passed with Python 3.12.13 and NumPy 1.26.4 against RTASPT commit `56a09dd487fc48e267f88605470fea74d54597dd`. Three recorded frames became actual `YXPlane` objects consumed by `IterablePlaneInput`; the original `run_acquisition` used the new backend and wrote three raw TIFF frames matching captured pixels and metadata. These are targeted single-detector acquisition/data checks, not full GUI or analysis validation. External RTASPT source and pins were preserved.
+`rtaspt_handoff_check.py` takes the path to an existing completed `RunRecorder` or
+`OMERecorder` directory, verifies the local recording ledger/pixels, then presents the
+planes to RTASPT's `IterablePlaneInput`. NPY recordings map arrivals to Q (`QYX`); OME
+sequences map timepoints to T (`TYX`). The script checks plane count, shape and dtype. It
+does not create a mock recording or synthesize acquisition, so its evidence always
+corresponds to the supplied dataset. Sync the `rtaspt-handoff` extra for PyYAML and expose
+the RTASPT source checkout in `PYTHONPATH`; the script does not modify `sys.path` or
+install dependencies at runtime. A compatible, separately installable processing package
+remains planned.

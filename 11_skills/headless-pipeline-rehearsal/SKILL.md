@@ -39,6 +39,7 @@ For manuscript-driven implementation, read [references/implementation-handoff.md
 - **One command authority.** Only the main agent constructs a session and talks to devices: camera, stage, laser, shutter, PVA child services. Subagents never do, even for "just a readback".
 - **Headless.** No napari or Qt window from an agent session; that path crashed the harness on 2026-10-24 and must not be retried. Offscreen widget construction for contract checks is fine.
 - **No relabelling.** Keep software/mock/replay evidence separate from physical acceptance. A recorded-data analysis can verify that analysis on its identified input without qualifying current hardware. Follow the canonical state vocabulary and state exactly what ran.
+- **Look at every image the run produces, before you report it.** Numbers alone do not qualify an image product. Render the artifact (PNG/TIFF/HTML/figure) and open it, at full extent and with its comparison arms side by side, then write down what you saw: structure present or absent, arms distinguishable or identical, tiles aligned or doubled, markers on content or off it, expected anatomy or noise. A product whose arms are byte-identical, whose field is blank or duplicated, or whose geometry is visibly wrong is `failed` or `void` **regardless of exit status and report fields** — say so in the record and do not describe it as a reconstruction. This is a separate gate from the operator's glance: an agent that only checked hashes, shapes and exit codes has not reviewed the run.
 - **Urgency is not evidence.** A deadline changes priorities, never what a result establishes.
 
 ## Phase 1 — intake and selection
@@ -55,7 +56,9 @@ Recover transferred records first: scanning-speed and related evidence on anothe
 ## Phase 2 — headless preflight
 
 - Probe the environment before running anything: correct project `.venv`, interpreter, `PYMM_LOG_FILE` and cache/temp variables pointed at workspace-owned paths when the runtime denies the defaults.
-- Run the portable [offline workflow doctor](workflow_doctor.py) with the installed Redsun app environment, `--profile ix71` or `--profile ix83`, and explicit `--session-config`, `--calibration` and `--review-config` paths. It checks profile session and service identifiers and validates saved records using the app's loaders; it does not fully validate the session configuration, build a session or verify live devices, camera mode, authorization or downstream artifacts. Record those checks separately. The older doctor and stage drivers are historical session artifacts, not portable prerequisites.
+- Before a survey/review/revisit chain, run the portable [offline workflow doctor](workflow_doctor.py) with the installed Redsun app environment, `--profile ix71` or `--profile ix83`, and explicit `--session-config`, accepted `--calibration` and `--review-config` paths. It checks profile session and service identifiers and validates saved records using the app's loaders; it does not fully validate the session configuration, build a session or verify live devices, camera mode, authorization or downstream artifacts. Record those checks separately. The older doctor and stage drivers are historical session artifacts, not portable prerequisites.
+
+  When the requested first step is to acquire an initial or replacement hand-eye calibration and no accepted mode-matched calibration exists, a saved-calibration/review-config doctor pass is not a prerequisite for that calibration acquisition. Record that those inputs are unavailable and that the doctor is deferred; check the session profile and live camera mode, stage readiness, authorized motion envelope, specimen, illumination and command ownership independently before any motion. The calibration capture and analysis do not themselves authorize survey, review or revisit. Run the doctor with the accepted calibration and review configuration before those later stages; a missing or provisional calibration is never accepted for the chain.
 
   ```powershell
   & .\03_external\redsun-searching-is-imaging\.venv\Scripts\python.exe .\11_skills\headless-pipeline-rehearsal\workflow_doctor.py --profile ix71 --session-config <ix71-local.yaml> --calibration <accepted.json> --review-config <review.json>
@@ -71,6 +74,7 @@ Treat the existing adaptive app's point increments, the leading/trailing-band se
 Execute stage by stage into one run directory, in the artifact order of the pass-criteria table. After each stage:
 
 - Persist the artifact and its digest, plus the readbacks that bound it (position, exposure, setpoint, calibration id, camera mode).
+- **Open the artifact.** Render it if the plan only writes arrays, and look at it before continuing: the whole field, not a corner; every comparison arm, not only the first; the review page, not only a thumbnail. Compare arms against each other and against the input, and record the verdict in words ("cells resolve, seams gone", "candidate identical to baseline", "tile doubled"). A stage that produced a file but no lookable image has not been reviewed; a run whose images are indistinguishable between arms has produced no result.
 - Check the stage's criterion against the measured number. A miss is recorded as a miss; a later retry is a new attempt id.
 - Keep the anchor-return and stop behaviour honest: an unknown or failed stage outcome blocks the next move rather than being retried blind.
 
@@ -374,8 +378,11 @@ $app = "C:\Users\yipgroup\Documents\IX83-Selfdriving-Bundle\03_external\redsun-s
 #    Run it with the source tree on PYTHONPATH: both the parsed planner and the classification
 #    mapping come from the imported package, and this checkout's venv holds a stale copy, so
 #    without it --check passes while describing a file nobody edited, and a stale mapping put
-#    3 plans in a different category (2026-10-30).
-$env:PYTHONPATH = "<shim>;$app\src"
+#    3 plans in a different category (2026-10-30). Also put RTASPT on PYTHONPATH when
+#    regenerating: the catalog records `rtaspt_interfaces`, so generating without it writes an
+#    empty list and then both `test_plan_catalog.py` tests fail - one because the documents
+#    disagree, one because the interfaces list is empty (2026-12-05).
+$env:PYTHONPATH = "<shim>;$app\src;<rtaspt>"
 & "$app\.venv\Scripts\python.exe" scripts\plan_catalog.py --check
 & "$app\.venv\Scripts\python.exe" scripts\plan_catalog.py --write
 
@@ -451,6 +458,16 @@ instrument/controller question (limits, ramp, encoder) before changing plan code
   service records the failed request and re-initialises the transport on the next one, so one
   unreadable reply no longer costs the session. If a write still fails, the device is genuinely
   not answering and the failure is real, not stale.
+- **A lane or strip covers less than its commanded traverse** - measure
+  `abs(last_pose - first_pose) / strip_length_um` for every lane before composing,
+  pairing or reconstructing. Measured 2026-12-05 on twenty treadmill lanes: **47-72 % of
+  the commanded 800 um**, 31-43 frames at a 31 ms median interval, while each loop's two
+  lanes started from *opposite* ends - so the pair overlapped by 30 % and sat 287 um apart
+  along the lane, and the second panel looked mirrored. Every record said
+  `terminal_state: completed`, `outcome: completed`, `errors: []`: the capture window
+  closed before the traverse did, and nothing counted the span. A page that shows two
+  lanes must state each lane's along origin; "both strips visible" is not evidence that
+  they cover the same region.
 - **A parameter or a smoothing step is documented and the symptom it prevents is still there** -
   check that the code actually reads it. This has now happened twice in one module: `band_width_factor`
   was recorded as `n_obs` and never applied (so "widen the slit" changed nothing), and
@@ -463,8 +480,7 @@ instrument/controller question (limits, ramp, encoder) before changing plan code
 ### Evidence to write down, every run
 
 Resolved GPU backend, the exact config values used, the arm timings, and the per-target landing
-error (dx, dy, norm) with median, RMS and max, listing every excluded target and why. A run
-whose recursion into the record stops at "completed" has not produced evidence.
+error (dx, dy, norm) with median, RMS and max, listing every excluded target and why. **Also list every image you opened and what it showed**, with the file path of each: the mosaic, the collage, each reconstruction arm, the review page, the landing figures and any byproduct visualization the plan emitted. A record whose recursion into the product stops at shapes, hashes and exit codes has not produced evidence — on 2026-12-04 a temporal-APR run reported `status: complete` with three 406 MB products, and all three arms were byte-identical: the run had produced nothing, which only looking showed.
 
 ## Fluorescence and evidence defaults
 
@@ -611,6 +627,7 @@ static-sample broom recording, not an optimization to reach for later.
 ## Close-out
 
 - For a rehearsal, one run directory links every stage artifact with a digest, calibration and attempt ids, collage and `rehearsal_report.json` naming actual outcomes, measured versus target figures, scope and elapsed time, plus the dated critical/unattempted list from the defaults above. Do not invent a new one-day target from the archived brief.
+- The report also carries the **image review**: for every stage that emitted a picture, the path, what the agent saw when it opened it, and whether any comparison arms were distinguishable. "Viewed" without a described observation is not a review, and a stage whose arms are identical is `failed` or `void`, never `completed`.
 
   `rehearsal_report.json` carries, per stage, at least: `stage`, `attempt_id`, `status`
   (`completed` / `refused` / `not_applied` / `unknown` / `failed`), `artifact` (path plus digest),

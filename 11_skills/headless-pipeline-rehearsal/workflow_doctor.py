@@ -18,8 +18,8 @@ def check_profile(profile: str, path: Path) -> list[str]:
     import yaml
 
     expected = {
-        "ix71": ("searching-imaging-ix71-asi-pvcam-sapphire", "asi-serial-stage"),
-        "ix83": ("searching-imaging-ix83-ludl-sapphire", "ludl-legacy-ascii-stage"),
+        "ix71": (("searching-imaging-ix71-asi-pvcam-sapphire",), "asi-serial-stage"),
+        "ix83": (("searching-imaging-ix83-ludl-sapphire", "ix83-native-ludl-ascii"), "ludl-legacy-ascii-stage"),
     }
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -27,10 +27,10 @@ def check_profile(profile: str, path: Path) -> list[str]:
         return [f"session profile could not be read: {error}"]
     if not isinstance(data, dict):
         return ["session profile must be a YAML mapping"]
-    expected_session, stage_plugin = expected[profile]
+    expected_sessions, stage_plugin = expected[profile]
     problems = []
-    if data.get("session") != expected_session:
-        problems.append(f"expected {profile} session {expected_session!r}")
+    if data.get("session") not in expected_sessions:
+        problems.append(f"expected {profile} session in {expected_sessions!r}")
     services = data.get("services")
     if not isinstance(services, dict):
         return [*problems, "session profile has no services mapping"]
