@@ -1,5 +1,14 @@
 # IX83-Automation architecture flowchart
 
+**Source and flow recheck (2026-12-11):** app checkout `0d01c12` plus local
+changes is ahead of bundle gitlink `8b6fde1`. The live-map implementation uses
+a capped sparse canvas and bounded snapshots with optional prior-canvas recovery.
+Passive preview supplies observations; the separate stage-bound reclaim plan
+dispatches moves through the Session RunEngine. Live-map placements can now seed
+saved snap GPU ECC through the positions
+sidecar; this bypasses PCC for accepted live seeds and needs policy reconciliation.
+Neither path establishes optical or timing acceptance. See the [source recheck](device_bundle_setup_plan.md#live-seeded-split-survey-recheck-2026-12-11).
+
 **Dependency and flow recheck (2026-12-06):** the app now locks Redsun 0.18.5,
 Ophyd-async 0.21.5 and planner Git revision
 `c0eff86b984c759545d04f1e4c75964232114ea6`; the compatibility host retains
@@ -159,13 +168,28 @@ flowchart TB
         realtime["Imported recipe + injected processing<br/>framework-neutral contracts"]
         livestore["Bounded ring, strip store and connector<br/>app worktree; physical route unqualified"]
         gpuobserver["Pinned GPU ROI median observer<br/>eight bounded slots; proposal only"]
+        live_sample_map["Live image-led map<br/>capped sparse canvas + recovery"]
+        passive_map["Passive detector preview<br/>coalescing worker; frames may skip"]
+        map_reclaim["Explicit reclaim plan<br/>target check; calibration unqualified"]
+        passive_map --> live_sample_map
+        live_sample_map -. "recovery target" .-> map_reclaim
+        view -->|"explicit reclaim action"| map_reclaim
+        map_reclaim -->|"Bluesky XY request"| engine
+        brightfield_session["IX83 brightfield session<br/>PVCAM + native Ludl XY"]
+        brightfield_session --> nativebroom
+        map_diagnostic["Stage-motion comparison<br/>exposure pose or arrival proxy"]
+        nativebroom -->|"shared-ring frames"| live_sample_map
+        closedrun -->|"recorded frames"| live_sample_map
+        live_sample_map -->|"preview snapshot"| view
+        live_sample_map --> map_diagnostic
         roitrace["Intensity trace + typed trigger-event sidecar<br/>bounded queue; stage mapping not asserted"]
         appregistration["App-owned registration and pass-end stitch<br/>OpenCV; compatibility host retained for parity"]
         appmosaic["Single/multi-strip mosaic<br/>declared placement; calibration pending"]
         snapregistration["Saved-stack pair registration<br/>Redsun default; graph and mosaic"]
-        rtasptpair["Optional RTASPT pair estimator<br/>PCC-seeded translation ECC"]
+        rtasptpair["Optional RTASPT pair estimator<br/>PCC or live-seeded translation ECC"]
         snapcheckpoint["Saved-snap checkpoint<br/>optional component placement refinement"]
         view -->|"offline pair registration"| snapregistration
+        live_sample_map -. "snap sidecar placement seeds" .-> snapregistration
         snapregistration -. "selected pair backend" .-> rtasptpair
         rtasptpair -. "content displacement converted to placement" .-> snapregistration
         snapregistration -->|"optional residuals before deduplication"| snapcheckpoint
@@ -300,6 +324,10 @@ flowchart TB
     aprPresenter --> aprHost
     aprHost -->|"explicit arrays and references"| temporalApr
     aprGeometry --> aprHost
+    aprAnalysis["Optional APR analysis presenter<br/>session ThreadExecutor"] --> aprHost
+    aprCompose -->|"ordered candidate YX"| aprLink["RTASPT IncrementalTrackpy<br/>one linker per recorded series"]
+    aprLink --> aprTracks["Track tables and receipt<br/>after APR validation"]
+    aprProducts -->|"verified series"| aprTracks
     aprHost --> aprCompose --> aprProducts
     inputs -->|recorded YXPlane handoff checked| processing
     processing --> observations

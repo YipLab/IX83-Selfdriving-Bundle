@@ -1,6 +1,12 @@
 # IX83 acquisition baseline
 
-Small local package for camera/XYZ-stage devices and acquisition lifecycle, used before introducing a Redsun device bundle. Processing and GUI behavior remain owned by RTASPT and its frontend.
+Temporary compatibility and qualification package for camera/XYZ-stage devices,
+acquisition lifecycle and scan-host workflows. The primary acquisition application
+is [Redsun](../../03_external/redsun-searching-is-imaging/README.md); this package
+remains its parity reference while migration proceeds. Host-owned registration,
+hand-eye analysis and stitching live here; reusable reconstruction, anisotropy
+and tracking belong to RTASPT. The installed `planner` library supplies plans and
+pure calculations, while the acquisition host owns execution policy and device calls.
 
 ## Environment
 

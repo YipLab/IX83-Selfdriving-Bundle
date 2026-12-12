@@ -1,5 +1,150 @@
 # IX83-Automation device bundle setup plan
 
+## Launcher and upstream diagnostics recheck (2026-12-12)
+
+Source identities and dependency selections remain those of the 11 December
+recheck below. No new runtime or physical acceptance evidence was identified.
+The public IX83 guide still embedded a machine-specific storage path and a
+venv/base-interpreter workaround framed as a response to a volume write failure.
+Its exact original is preserved in the
+[private review archive](../08_session_logs/20261212T_daily_documentation_review/README.md).
+Public guidance now describes explicit writable storage, interpreter selection
+and the diagnostic's actual scope. Changing interpreter is not evidence of
+repaired permissions or environment qualification.
+
+Static inspection of `scripts/run_session.ps1` and `scripts/launch_app.py`
+shows that `-Check` does not forward the requested session or profile to the
+application: it checks paths/imports, writes probe/log/cache files and constructs
+a local PVA client event base. It does not construct the selected session,
+validate its profile or establish managed-service readiness. This review did not
+run it. Under separate test authorization, qualify profile refusal/allowlists and
+source/lock/install identity independently; do not use launcher success to close
+the missing ix71 setup gate or any device/calibration gate.
+
+The [12 December monitor](redsun_external_update_monitor.md#audit-2026-12-12-0806-americanew_york-1306-utc)
+records core main `72111e6a801b4b00909719c02640be94e27ab93a`, merged PR #357
+head `7347bde74f1258da512df271f82f35a72cb4c6bd`, and open PR #358 head
+`352d4a6a4e0da589c7e5fd9ad626841cc9feed57`. Exact identities are attributed to
+that monitor. Official [#357](https://github.com/redsun-acquisition/redsun/pull/357)
+and [#358](https://github.com/redsun-acquisition/redsun/pull/358) pages, audited
+2026-12-12, confirm merged frontend import reporting and an open whole-session
+describe/schema proposal respectively. PR #357 can report a failed frontend
+while exiting zero: inspect per-record status/reasons as well as exit status.
+PR #358 proposes removing the plugin argument and changing report/schema shape.
+Before a separately authorized core update, qualify report readers, import
+refusals and JSON stdout isolation alongside the existing #354–#356 gates.
+Neither change is adopted by this review; the app lock remains Redsun 0.18.5.
+
+Next: exact-build regression and seed-policy/retry reconciliation retain first
+priority, followed by independent optical/chromatic/pose and APR-fidelity gates.
+Finish separately authorized source/configuration publication cleanup and fresh
+artifact/link audits; the unchanged existing archives do not ship today's edits.
+Missing ix71/checklist recovery remains open. No architecture boundary changed.
+
+## Live-seeded split survey recheck (2026-12-11)
+
+Bundle HEAD and app gitlink remain `4107e2187926225ef2bddf602e01800d84c0ad59`
+and `8b6fde16a622dcdfbf8172e8255ab58177df4e66`. The app checkout advanced to
+`0d01c12a49379c96a41cb008ff4e12b7addc5bdb` plus local changes. Planner remains
+`c0eff86b984c759545d04f1e4c75964232114ea6`, matching the app lock; RTASPT
+remains `a4b6012e1861e121e41566dbc15e0fa151aaac55` plus local changes.
+Metadata/lock still select Redsun 0.18.5 and Ophyd-async 0.21.5; installed
+identities and current full-suite qualification remain unverified.
+
+Live split-survey binding is implemented: the live plan requires a split file
+with the hand-eye record's split calibration ID, and saved review suppresses
+automatic crop growth when split provenance is present. Native-view optics,
+independent scale and repeated optical targeting remain separate acceptance gates.
+The [10 December split survey/revisit record](../08_session_logs/20261210T_ix83_561_split_survey_revisit/README.md)
+reports bounded capture and revisits using provisional brightfield split geometry.
+Its requested-versus-readback distances are stage agreement, not measured optical
+landing error. Its visual assertions were not independently re-reviewed here.
+
+Current snap registration consumes sidecar `live_mosaic.placements_full_px` as
+primary GPU ECC seeds when finite pair placements pass a stage-prior plausibility
+gate. It skips PCC for those pairs. This diverges from the bundle's required
+PCC-seeded integrated-survey policy; GPU availability and a connected graph do
+not close that policy/qualification gate. Resolve the policy and implementation
+under separately authorized software work before claiming compliance. The
+`live_seed_fast_path` API option prunes candidates and suppresses feature fallback
+for live-seeded pairs, but the review JSON and Presenter do not expose it.
+Current control flow also appends a stage-prior seed for live-seeded pairs despite
+comments claiming redundant retry suppression; qualify and reconcile that behavior.
+
+Next: exact-build source/lock/install regression first; then missing/rejected seed,
+retry/fallback, connectedness and split crop/mode refusal checks. Compare seeds on
+identical candidate pairs and held-out common support before claiming accuracy or
+speed. Keep fluorescence flatfield/mode provenance, chromatic split calibration,
+operator review, shutter edge timing, exposure-associated pose and APR fidelity
+open. The latest available remote monitor entry is still 10 December; no fresh
+remote status, fetch or adoption was attempted. Publication cleanup and missing
+ix71/checklist recovery remain open. See the [review record](../08_session_logs/20261211T_daily_documentation_review/README.md).
+
+## Source, live-map and publication recheck (2026-12-10)
+
+Bundle HEAD is `4107e2187926225ef2bddf602e01800d84c0ad59`. Its app gitlink
+is now `8b6fde16a622dcdfbf8172e8255ab58177df4e66`; the app checkout is
+`f138ae6603b84c9ad96dc26b2585ae1761714fc4` plus local changes. These supersede
+the 8–9 December source snapshots below. Planner remains
+`c0eff86b984c759545d04f1e4c75964232114ea6`, matching the app lock; RTASPT
+remains `a4b6012e1861e121e41566dbc15e0fa151aaac55` plus local changes.
+The app still selects Redsun 0.18.5 and Ophyd-async 0.21.5. Source, gitlink,
+lock and installed identities are distinct; no installed build was qualified here.
+
+The split-detector/astigmatism increments are now ancestors of the current app
+checkout, alongside recorded APR tracking and subsequent live-map work. The
+earlier temporary-branch description is historical, not a missing-code claim.
+Current live-map source has sparse 512 × 512 tiles, a tile-count cap and bounded
+mipmap snapshots, optional prior-canvas matching, stage-guided recovery and a
+separate reclaim plan. The passive preview does not move devices; reclaim can
+issue XY moves when a stage is explicitly supplied. Its finite absolute-target
+check is not a calibrated travel envelope or optical landing acceptance.
+The [recent replay records](../08_session_logs/README.md) add recorded-data
+comparisons, not physical cross-lane, exposure-pose, sustained latency or operator
+acceptance. No images were newly reviewed or processing rerun in this recheck.
+
+Further private strip-end fill counts and timings were found in RTASPT's public
+fixed changelog. The [exact original and review record](../08_session_logs/20261210T_daily_documentation_review/README.md)
+now preserve those historical assertions privately. The public note retains
+nearest-covered-strip filling, unchanged ramp weights and `fallback_pixels`;
+source/docstring cleanup and fresh artifact audits remain separate work.
+
+The [10 December monitor](redsun_external_update_monitor.md#audit-2026-12-10-0803-americanew_york-1303-utc)
+records core PRs #354–#356 merged beyond locked 0.18.5. Official
+[354](https://github.com/redsun-acquisition/redsun/pull/354),
+[355](https://github.com/redsun-acquisition/redsun/pull/355) and
+[356](https://github.com/redsun-acquisition/redsun/pull/356) pages, read on
+2026-12-10, confirm describe/check separation, integer `schema_version` and
+source-generated file schemas. Exact heads/merges and release status are
+attributed to the monitor (main `bf776b8da5efdfbb7f9c6abaefac010510c62b5c`).
+Review serialization compatibility, inter-key refusal behavior and reproducible
+schema generation before any separately authorized core update. No adoption or
+local schema conversion occurred.
+
+Next: qualify the exact source/lock/install first, including live-map cap/refusal,
+recovery, reset and worker shutdown behavior. Then review held-out same-grid
+cross-lane support/seams and timing under acquisition load. Keep split geometry,
+independent optical calibration, APR support/fidelity, publication cleanup and
+missing ix71/checklist recovery as separate open gates.
+
+## IX83 brightfield rehearsal profile (2026-12-09)
+
+The [local brightfield profile](../persist/ix83-redsun/ix83-brightfield.yaml)
+binds the existing IX83 PVCAM and legacy-ASCII Ludl XY services. Its stage
+facades share one native service. Brightfield illumination is set outside Redsun.
+The profile retains the recorded 2×2 binning and the provisional local stage
+mapping from the [brightfield hand-eye record](../08_session_logs/20261203T_ix83_brightfield_mode_03/README.md).
+The saved fit still requires a live binding and camera-mode check before use.
+This change provides a profile for rehearsal. Physical launch and mapping
+acceptance are open.
+
+The `ix83-native-ludl-ascii` launcher also accepts this profile by its
+`session: ix83-brightfield` identity. The Windows storage selection follows
+the Redsun AHT launcher at `2cc67a0986f97430c06c0bbd172496fe9de20bbd`,
+with the IX83 data volume in place of AHT's default. The interpreter checks
+the requested folder before session startup. The brightfield profile lets
+Redsun derive its acquisition path from the selected data root.
+
 ## APR documentation and publication recheck (2026-12-09)
 
 Source identities and dependency selections remain as recorded in the 8 December
