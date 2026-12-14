@@ -1,7 +1,11 @@
 # IX83-Automation architecture flowchart
 
-**Source and flow recheck (2026-12-11):** app checkout `0d01c12` plus local
-changes is ahead of bundle gitlink `8b6fde1`. The live-map implementation uses
+**Source and flow recheck (2026-12-14):** app gitlink `47863a4` (the split/live
+checkpoint `dcabf9f` plus the `PyQt6-WebEngine` review-dock dependency fix) and
+RTASPT gitlink `fa28ce1` are committed and pinned. The 13 December recheck
+recorded app `fef735b` with local changes and RTASPT `8b911d6`.
+Recorded APR has bounded prefetch and deferred tracking; local live dual-split
+processing remains opt-in. See the [current source and evidence gate](device_bundle_setup_plan.md#split-processing-and-source-recheck-2026-12-13). The live-map implementation uses
 a capped sparse canvas and bounded snapshots with optional prior-canvas recovery.
 Passive preview supplies observations; the separate stage-bound reclaim plan
 dispatches moves through the Session RunEngine. Live-map placements can now seed
@@ -199,6 +203,9 @@ flowchart TB
         revisitprototype["Broom revisit prototype<br/>draft checks and metadata preview<br/>no physical execution binding"]
         snapcheckpoint -. "verified review adapter planned" .-> revisitprototype
         revisitprototype -. "host action lowering planned" .-> engine
+        livestore -->|opt-in ordered frame copies| broomram["Bounded broom lane RAM<br/>one active and one waiting"]
+        broomram -->|after pose commit| broompreview["Session executor slit preview<br/>hardware timing unqualified"]
+        livestore -->|committed Zarr fallback| broompreview
         livestore -->|closed-run frames| appregistration --> appmosaic
         pvaservices -. "opt-in camera shared ring" .-> livestore
         livestore -. "frames and context to injected processor" .-> processing
@@ -347,3 +354,78 @@ flowchart TB
 Implemented first verification: a seeded same-objective survey, calibrated detection, physical-coordinate deduplication and selection, then recorded target movies with RTASPT input handoff. The local library only describes recipes and provides pure calculations; the bundle CLI invokes a bundle-owned runner which interprets them under device limits and owns every physical operation. A saved-checkpoint CLI can open the existing offline map/review page, whose survey overview is coverage polygons plus tile previews. The refined first example recipe adds confirmed well corners, body focus-lock, temporal-median per-channel survey maps, Otsu metrics and split-aware paired-channel suggestions; those recipe-specific stages remain planned. The recent image-stitch utility handles ordered overlapping images in pixel coordinates and is not stage calibration. The six-position hardware scan establishes mechanical scan execution and data capture, not optical calibration or real-specimen targeting. Baseline/perfusion/anisotropy is the second proposed reference recipe.
 
 Processing reports observations; the selected run executor owns physical commands. RTASPT no longer opens a camera or owns an acquisition controller. Its source-independent plane/slit APIs coexist with ndarray/TIFF-specific consumers. The app worktree now owns the optional bounded ring/store/connector route; hardware-free composition does not establish deployed physical processing or timing acceptance. The app's worker has also been driven in-process by RTASPT's real slit processor over a shared ring (2026-10-18, synthetic frames, host and device-resident volumes), so the consumer boundary is exercised; that evidence is still hardware-free.
+
+## Optional lane motion handoff (2026-12-12)
+
+The Redsun application adds a session-injected lane-motion presenter for
+first-lane ECC. The existing ring owner retains its sole reader credit.
+The [app contract](../03_external/redsun-searching-is-imaging/docs/live_processing.md#first-lane-motion-offload-opt-in)
+is opt-in. A private finite ten-loop runner reports live lane reuse and causal
+APR; the current GUI binding and sustained-operation acceptance remain open.
+
+```mermaid
+%%{init: {"themeCSS": ".nodeLabel {font-size:22px} .edgeLabel {font-size:17px}"}}%%
+flowchart LR
+    A["Copied ring frames<br/>and mapped poses"] -->|"lane complete"| B["Lane motion presenter"]
+    B -->|"shared memory"| C["Session process executor<br/>first-lane ECC"]
+    C -->|"checked result"| D["Two-lane strip builder"]
+    D -->|"opt-in recorded or live host"| E["Rolling APR<br/>and tracking"]
+```
+
+## Broom lane preview (2026-12-13)
+
+The optional route preview uses the session thread executor after the
+per-lane positions sidecar commits. This software path awaits physical timing
+verification. The final corrected mosaic still consumes the complete route.
+
+```mermaid
+%%{init: {"themeCSS": ".nodeLabel {font-size:22px} .edgeLabel {font-size:17px}"}}%%
+flowchart LR
+    A["Coordinated broom plan"] --> B["Copied ring or sealed Zarr lane<br/>and associated poses"]
+    B -->|"bounded queue or busy skip"| C["Session thread executor<br/>motion and slit preview"]
+    C --> D["Latest lane image"]
+    B -->|"route complete"| E["Pooled correction<br/>and final mosaic"]
+```
+
+### Local Ludl Y rehearsal (2026-12-13)
+
+Redsun fef735b plus local changes adds an optional branch within the coordinated broom stage port.
+One camera series spans three bounded moves. The same Ludl service confirms each stop before the
+port changes and verifies the Y profile. The session restores the original profile on idle.
+The [local measurement](../08_session_logs/20261213T_ix83_561_broom_2mm/README.md#local-561-out-and-back)
+does not qualify a continuous adaptive route.
+
+### Serpentine survey preview (2026-12-13)
+
+The native Ludl broom port can reuse the previous endpoint Y after the lane step when
+fresh readback is in tolerance. The existing session still owns the movement and camera.
+The [session-specific GPU TDI preview](../08_session_logs/20261213T_ix83_561_broom_2mm/README.md#accelerated-survey)
+consumes committed ring lanes in the existing worker and retains Zarr as a fallback.
+The regular application preview renderer remains unchanged.
+For multi-lane live-ring Ludl Y scans with capture before traverse, the coordinator
+joins camera preparation and corner telemetry before recording. The MMCore writer
+uses lossless LZ4 by default. The [2026-12-13 partial run](../08_session_logs/20261213T_ix83_561_broom_lz4/README.md)
+covered 11 lanes. The later bounded XY readback path ran on the [two-cycle cluster comparison](../08_session_logs/20261213T_ix83_561_cluster56/README.md).
+The optional Y schedule trims existing lanes and repeats them twice. Its stage port
+can stop for verified profile changes while recording continues. The session-specific
+worker consumes each committed ring lane with three rolling APR references and GPU TDI.
+
+Both the survey and rolling APR workers now send the full-resolution horizontal
+TDI plane and its frame placements to the Redsun virtual TDI preview output
+stage. The existing lane worker applies GPU Richardson–Lucy deconvolution
+before publication and retains the original plane. The plan parameter
+`preview_rl_iterations` defaults to 10 and zero bypasses deconvolution.
+This is [recorded-data integration evidence](../08_session_logs/20261213T_ix83_561_landing7/README.md#live-preview-integration).
+The rolling bank still consumes the original filtered frame data.
+
+The [physical rehearsal](../08_session_logs/20261213T_ix83_561_live_rl10/README.md) verified the shared RL output on the instrument. The coordinated Y plan can now select a measured worker using preview_tdi_config_path. It validates calibration and imaging context before the route and hands committed lanes to the existing preview executor. The selector and native worker were verified offline after shutdown. The default slit worker remains available.
+
+[14 December 2026 · Native ten-cycle method 5](../08_session_logs/20261213T_ix83_561_native10/README.md) verified the native measured TDI selector on the instrument. The coordinated plan now paces cycle preparation at absolute targets, commands shutter closure during waits and keeps a single rolling APR bank across cycles. The existing worker publishes preview results independently of the next capture.
+
+[Incremental tracking replay](../08_session_logs/20261213T_ix83_561_native10/TRACKING.md) uses an offline or read-only preview consumer, one registration reference and one incremental linker per lane. It exports current local IDs before the deferred characterization pass. No instrument commands originate from this path.
+
+The native coordinated plan can also enable registration and incremental RTASPT directly on the measured rolling APR worker. The same serial executor publishes each enhanced plane, samples it in first-visit coordinates, and exports lane-local IDs before worker completion. No second camera consumer or service was added. See the [native tracking rehearsal](../08_session_logs/20261214T_ix83_561_native_tracks/README.md).
+
+The coordinated broom can request shutter closure through its existing illumination binding before automatic return, while retaining the outer cleanup. The [488 local rehearsal](../08_session_logs/20261214T_ix83_488_local/README.md) used this option.
+
+In opt-in unpaced mode the existing camera port gates the selected shutter at kickoff and stop inside the outer emission guard. The measured worker can accumulate three distinct references before enabling APR. [14 December 2026 · Repeated 488 gate failure](../08_session_logs/20261214T_ix83_488_repeat/README.md). Six per-capture shutter command windows and live processing completed. The optical check after return failed despite close commands. Operator confirmed darkness and 488 isolation after shutdown. Keep repeated 488 imaging on hold pending independent closed-path verification with a non-sensitive target.

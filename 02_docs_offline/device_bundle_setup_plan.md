@@ -1,5 +1,61 @@
 # IX83-Automation device bundle setup plan
 
+## Checkpoint recorded 2026-12-14
+
+The local app and RTASPT work accumulated after the 12 December commit is now
+committed and pinned: Redsun app HEAD `47863a4` (the split/live checkpoint
+`dcabf9f` plus the `PyQt6-WebEngine==6.11.0` review-dock dependency fix) and
+RTASPT `fa28ce1` (incremental latest-spot snapshots, movie-local IDs and the
+parallel foreground mask). The app's `pyqt` and `all` dependency sets and
+`uv.lock` include `PyQt6-WebEngine==6.11.0`; the separately provisioned RTASPT
+wheel remains outside the app lock, so a plain `uv sync` would remove it.
+Planner remains `c0eff86b984c759545d04f1e4c75964232114ea6`, matching the app
+lock, with uncommitted revisit-cycle additions; `03_external/aaopto-aotf` stays
+an untracked embedded checkout pending a submodule/pin decision. The dated
+rechecks below record their earlier states.
+
+## Split processing and source recheck (2026-12-13)
+
+Bundle HEAD is `6ba1182b5ea461eedb846f0567602e7e4f92efb9`. The app checkout
+matches gitlink `fef735b26fe682315dcef8df1a0b076d82376d38` with additional local
+changes; RTASPT matches gitlink `8b911d6a28e15d1a50978f16913077fa1a054f81`.
+Planner remains `c0eff86b984c759545d04f1e4c75964232114ea6`, matching the app
+lock, with uncommitted revisit-cycle additions that are not in that locked
+revision. Metadata/locks retain Redsun 0.18.5 and Ophyd-async 0.21.5. Source,
+lock, installed environment and acceptance remain separate identities.
+
+The app commit adds bounded recorded-frame prefetch, selectable frame providers,
+deferred tracking and secondary split-strip composition reusing reference-view
+motion. The secondary GPU warp can fall back to CPU on `ImportError`; inspect
+`secondary_split_view.warp_backend` and enforce any workflow GPU requirement in
+the host. GPU APR filtering in RTASPT leaves correlation and correction scoring
+on CPU. These contracts do not imply GPU-only processing or calibrated optics.
+
+Local app additions now include lane-motion offload, concurrent broom preview
+and a live dual-split APR presenter. The
+[ten-loop record](../08_session_logs/20261212T_ix83_561_split_live_apr_10loop/README.md)
+and its JSON report describe finite physical acquisition with concurrent causal
+APR, no reported ring loss and near-zero queue waits. They also record 48.240 s
+of final drain, including 29.701 s of deferred tracking finalization. This
+supersedes blanket claims that concurrent processing is wholly unattempted;
+it does not establish indefinite O(1) memory/scaling, exact current-build GUI
+acceptance, optical timing, calibrated anisotropy or biological-event fidelity.
+The recorded runner and newer GUI presenter are different execution paths.
+No images or physical outcomes were independently revalidated in this review.
+The [broom preview record](../08_session_logs/20261213T_broom_preview/README.md)
+adds mock/synthetic checks only, not representative-route physical timing.
+
+Next: qualify the exact dirty build, installed extras and RTASPT API, including
+ring fallback/loss, shared-reader ownership, cancellation, shutdown and final
+tracking drain. Keep live-seed/PCC policy and retry reconciliation open. Then
+compare split outputs on identical supported pixels with independent optical,
+chromatic/G-factor, exposure-pose and dynamic-fidelity criteria. Under separate
+software/packaging authorization, clean private source/configuration and cache
+inputs and audit fresh artifacts. Missing ix71/checklist recovery stays open.
+The latest available remote monitor is still 12 December; no fresh external
+status claim, fetch or adoption is made. See the
+[review record](../08_session_logs/20261213T_daily_documentation_review/README.md).
+
 ## Launcher and upstream diagnostics recheck (2026-12-12)
 
 Source identities and dependency selections remain those of the 11 December
@@ -1731,3 +1787,35 @@ same prior fit. Phase-correlation-only initialization failed on the repeated
 cell pattern; feature-seeded ECC converged. The mosaic still shows illumination
 seams; no flatfield or photometric homogenization was applied. See
 the [managed retry record](../08_session_logs/20261018T_live_frame_path_physical_scan_01/managed_scan_retry_01/README.md).
+
+## Tracking and 488 follow-up rechecked 2026-12-14
+
+The [installed tracking audit](../08_session_logs/20261214T_ix83_488_repeat/APP_INTEGRATION.md)
+records replacement of the app-installed RTASPT wheel with a build from
+`8b911d6a28e15d1a50978f16913077fa1a054f81` plus local changes, SHA-256
+`022a0d4ae89de36333fcb3289f309d37f7df291c8d75330d48a77784d02c211c`.
+Its saved replay reports matching detections and IDs on six strips and its saved
+SPT log reports 35 passes. This narrows the earlier installed-API uncertainty;
+it does not qualify the full app environment or resolve the live APR configuration
+entry/descriptor problem. Keep package version 0.1.0 distinct from wheel identity.
+
+Prioritize camera-start readiness in darkness and native descriptor/configuration
+qualification before sustained use. Check acquisition, processing and optical
+outcomes separately. The later [488 survey](../08_session_logs/20261214T_ix83_488_survey2mm/README.md)
+records operator-confirmed fault resolution and passing pre/post optical checks;
+the earlier failed-closure record remains valid for that attempt. Do not carry its
+isolation state forward as the latest state. Inter-lane extinction remains
+unmeasured, and serial close writes are not optical acknowledgements. Require
+independent closed-path verification before separately authorized repeated imaging.
+Treat same-survey directional gains and review-route timing as provisional:
+independent correction data, transfer timing, moving-target identity and optical
+calibration remain gates. No images were re-reviewed or outcomes reproduced in
+this documentation audit.
+
+[14 December 2026 · Native registered tracking](../08_session_logs/20261214T_ix83_561_native_tracks/README.md) reached 54.21 s mean field revisits over nine complete unpaced cycles. All 39 committed lanes produced incremental IDs before the next available deadline. The last camera sequence failed to start. Verify camera readiness in darkness before sustained use. Moving-target accuracy remains open.
+
+[14 December 2026 · Local 488 rehearsal](../08_session_logs/20261214T_ix83_488_local/README.md) recorded one fluorescent strip with a closed-warmup and post-return baseline. The single cycle does not qualify repeated shutter operation. Reduce approach and drain exposure before longer live imaging.
+
+[14 December 2026 · Repeated 488 gate failure](../08_session_logs/20261214T_ix83_488_repeat/README.md). Six per-capture shutter command windows and live processing completed. The optical check after return failed despite close commands. Operator confirmed darkness and 488 isolation after shutdown. Keep repeated 488 imaging on hold pending independent closed-path verification with a non-sensitive target.
+
+[14 December 2026 · New 488 survey](../08_session_logs/20261214T_ix83_488_survey2mm/README.md) followed operator-confirmed shutter fault resolution and repeated closure verification. All 16 lanes completed and pre/post optical checks passed. Individual inter-lane extinction remains unmeasured. The same-run directional correction is a survey estimate.
