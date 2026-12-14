@@ -1,9 +1,11 @@
 # IX83-Automation architecture flowchart
 
-**Source and flow recheck (2026-12-14):** app gitlink `47863a4` (the split/live
-checkpoint `dcabf9f` plus the `PyQt6-WebEngine` review-dock dependency fix) and
-RTASPT gitlink `fa28ce1` are committed and pinned. The 13 December recheck
-recorded app `fef735b` with local changes and RTASPT `8b911d6`.
+**Source and flow recheck (2026-12-14):** app gitlink `1aeec0d` (`47863a4`
+split/live checkpoint and `PyQt6-WebEngine` dependency; `e75a6bf` read-only
+RTASPT inspection dock; `1aeec0d` WebEngine application-order fix) and RTASPT
+gitlink `2fc56f2` (incremental IDs/mask and GUI-free inspection model) are
+committed and pinned. The 13 December recheck recorded app `fef735b` with local
+changes and RTASPT `8b911d6`.
 Recorded APR has bounded prefetch and deferred tracking; local live dual-split
 processing remains opt-in. See the [current source and evidence gate](device_bundle_setup_plan.md#split-processing-and-source-recheck-2026-12-13). The live-map implementation uses
 a capped sparse canvas and bounded snapshots with optional prior-canvas recovery.
@@ -429,3 +431,35 @@ The native coordinated plan can also enable registration and incremental RTASPT 
 The coordinated broom can request shutter closure through its existing illumination binding before automatic return, while retaining the outer cleanup. The [488 local rehearsal](../08_session_logs/20261214T_ix83_488_local/README.md) used this option.
 
 In opt-in unpaced mode the existing camera port gates the selected shutter at kickoff and stop inside the outer emission guard. The measured worker can accumulate three distinct references before enabling APR. [14 December 2026 · Repeated 488 gate failure](../08_session_logs/20261214T_ix83_488_repeat/README.md). Six per-capture shutter command windows and live processing completed. The optical check after return failed despite close commands. Operator confirmed darkness and 488 isolation after shutdown. Keep repeated 488 imaging on hold pending independent closed-path verification with a non-sensitive target.
+
+## RTASPT inspection dock (2026-12-14)
+
+The read-only [inspection dock](../03_external/redsun-searching-is-imaging/docs/inspection_dock.md)
+replays completed recorded lane-preview visits through a session-owned
+`LaneInspectionPresenter` and the GUI-free
+[RTASPT inspection model](../03_external/Realtime-Anisotropy-SPT-Analysis/docs/inspection.md).
+The presenter validates and orders completed visits, shares selection and
+display-filter state, rejects duplicate or stale-run snapshots, and emits
+immutable updates plus layer payloads. The dock shows the registered image
+stack, spots, filtered tails, selected track and last-seen marker in the
+existing `ImageView`, with filter/statistics tabs and trace, population and
+acquisition-quality plots. Controls unavailable for a stream (here paired
+anisotropy, foreground mask, calibrated intensity and observation span) are
+disabled with reasons. The dock has no device command authority and creates no
+second viewer or acquisition path. The
+[rehearsal record](../08_session_logs/20261214T_rtaspt_inspection_dock/README.md)
+reports recorded-cadence replay on the 488 treadmill preview, overlay parity and
+synthetic fault checks; host-side napari OpenGL click-through and a live
+completed-visit producer remain open.
+
+```mermaid
+%%{init: {"themeCSS": ".nodeLabel {font-size:22px} .edgeLabel {font-size:17px}"}}%%
+flowchart LR
+    A["Completed lane-preview<br/>folders and tracking receipts"] -->|"validate, warp, recorded deltas"| B["LaneInspectionPresenter<br/>session thread executor"]
+    B -->|"LaneInspectionUpdate"| C["Inspection dock<br/>filters and statistics"]
+    B -->|"aligned trace arrays"| D["Selected track, population<br/>and quality plots"]
+    B -->|"layer payload"| E["ImageView layers<br/>image, points, tails, selection"]
+    C -->|"lane, visit, filter, live"| B
+    D -->|"visit click"| B
+    E -->|"spot click"| B
+```

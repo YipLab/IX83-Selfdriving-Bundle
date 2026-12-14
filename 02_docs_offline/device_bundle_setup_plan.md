@@ -3,16 +3,29 @@
 ## Checkpoint recorded 2026-12-14
 
 The local app and RTASPT work accumulated after the 12 December commit is now
-committed and pinned: Redsun app HEAD `47863a4` (the split/live checkpoint
-`dcabf9f` plus the `PyQt6-WebEngine==6.11.0` review-dock dependency fix) and
-RTASPT `fa28ce1` (incremental latest-spot snapshots, movie-local IDs and the
-parallel foreground mask). The app's `pyqt` and `all` dependency sets and
+committed and pinned: Redsun app HEAD `1aeec0d` (`47863a4` split/live checkpoint
+and `PyQt6-WebEngine==6.11.0` dependency; `e75a6bf` read-only RTASPT inspection
+dock; `1aeec0d` WebEngine application-order preparation) and RTASPT `2fc56f2`
+(`fa28ce1` incremental snapshots/movie-local IDs/parallel mask plus the
+GUI-free inspection model). The app's `pyqt` and `all` dependency sets and
 `uv.lock` include `PyQt6-WebEngine==6.11.0`; the separately provisioned RTASPT
-wheel remains outside the app lock, so a plain `uv sync` would remove it.
+wheel remains outside the app lock, so a plain `uv sync` would remove it. The
+app `.venv` now holds a wheel built from `2fc56f2`
+(`tmp/rtaspt-wheel-20261215-inspection/`, SHA-256 `8a01c2d0…a352`).
 Planner remains `c0eff86b984c759545d04f1e4c75964232114ea6`, matching the app
 lock, with uncommitted revisit-cycle additions; `03_external/aaopto-aotf` stays
 an untracked embedded checkout pending a submodule/pin decision. The dated
 rechecks below record their earlier states.
+
+The [inspection-dock rehearsal](../08_session_logs/20261214T_rtaspt_inspection_dock/README.md)
+replayed the recorded 10-cycle 488 treadmill preview at recorded completion
+cadence: 20/20 visits, 8,962 rows, 20/20 registered overlays byte-identical to
+the TYX export, dock p95 completion-to-paint 236–251 ms against the 500 ms
+target, minimum recorded next-submission margin 2.44 s after update, and 15/15
+synthetic fault/interaction checks passed. These are recorded-data software
+measurements in offscreen Qt and napari `ViewerModel`; host napari OpenGL
+click-through, a live completed-visit producer, acquisition backpressure and
+physical acceptance remain open.
 
 ## Split processing and source recheck (2026-12-13)
 
