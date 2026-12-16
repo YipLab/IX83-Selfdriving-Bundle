@@ -68,7 +68,8 @@ now retries progressively relaxed clipped-fraction/intensity gates after an
 empty-gate RTASPT failure and records every attempt and the effective gate in
 the flatfield provenance. See the [same session record](../08_session_logs/20261216T_manhattan_extent_survey/README.md).
 
-Follow-up 4 on the same day: app `ae28bbd` fills the Positioner widget's visible
+Follow-up 4 on the same day: app `899ce4f` (squashed from app commits
+`f14de88`, `daabdc0` and `ae28bbd`) fills the Positioner widget's visible
 X/Y go-to target fields from Coverage preview's `Copy revisit XY` (via
 `JogPositionerView.set_xy_targets`, skipping the hidden duplicate XY alias);
 the operator confirms with each axis Go button and the button never commands
@@ -83,8 +84,8 @@ previews through their existing `mosaic_preview` option; converting the native
 broom capture stores themselves to a diskless option remains open. See the
 [same session record](../08_session_logs/20261216T_manhattan_extent_survey/README.md).
 
-The application tree is now at `ae28bbd`; local
-`feat/device_bundle_composition` is fast-forwarded to the same commit (19 ahead
+The application tree is now at `899ce4f`; local
+`feat/device_bundle_composition` is fast-forwarded to the same commit (17 ahead
 of `origin/feat/device_bundle_composition`, not pushed). The previous
 `c0ebf5e` checkpoint and the historic squash remain as recorded below; planner
 `44e6047` and RTASPT `2fc56f2` are unchanged. One unrelated local edit to

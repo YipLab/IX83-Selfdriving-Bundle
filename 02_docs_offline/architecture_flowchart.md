@@ -1,6 +1,6 @@
 # IX83-Automation architecture flowchart
 
-**Source and flow recheck (2026-12-16, follow-up 4):** app gitlink `ae28bbd`
+**Source and flow recheck (2026-12-16, follow-up 4):** app gitlink `899ce4f`
 fills the Positioner widget's visible X/Y go-to fields from Coverage preview's
 `Copy revisit XY` (operator clicks Go to confirm; no automatic stage motion),
 adds a local `Play preview animation` / `Stop preview` control to the scan
@@ -10,7 +10,7 @@ helper), and adds `live_stream(diskless=True)` for live view/map acquisition
 without disk capture. Other broom capture plans keep their own
 `mosaic_preview` / planner live-map options; their native capture-store writes
 are not yet converted to a diskless option. Local
-`feat/device_bundle_composition` is 19 commits ahead of origin; planner
+`feat/device_bundle_composition` is 17 commits ahead of origin; planner
 `44e6047` and RTASPT `2fc56f2` are unchanged. Validation: **157 passed,
 9 skipped** across the affected live/GUI/positioner/planner/configuration
 tests; `test_plan_defaults` retains its known pre-existing adaptive-plan
