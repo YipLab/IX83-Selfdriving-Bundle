@@ -1,5 +1,16 @@
 # IX83-Automation architecture flowchart
 
+**Source and flow recheck (2026-12-16, follow-up 2):** app gitlink `6896e8c`
+(on top of `aa6a820`) fixes the blank main viewer: `prepare_webengine` now only
+requests shared OpenGL contexts before `QApplication` instead of importing
+QtWebEngine at startup, and `SnapReviewView` creates `QWebEngineView` lazily on
+the first saved-snap review load. This matches the original Mimir startup
+(plain `get_qapp()` with no WebEngine in sessions that never open review) and
+avoids eager Chromium/WebEngine global OpenGL initialization competing with the
+embedded napari/Vispy canvas. Global napari settings were inspected and are not
+overriding the viewer. Local `feat/device_bundle_composition` is 12 ahead of
+origin; planner `44e6047` and RTASPT `2fc56f2` are unchanged.
+
 **Source and flow recheck (2026-12-16, follow-up):** app gitlink `aa6a820` fixes
 live-map routing so `sig_live_mosaic` reaches both `ImageView` (main viewer
 `live-sample-map` layers) and Coverage Preview; previously the live map reached

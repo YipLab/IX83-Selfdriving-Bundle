@@ -40,13 +40,22 @@ Follow-up on the same day: app `aa6a820` (on top of `b19bfc6`) fixes
 `ImageView.update_live_mosaic` (main viewer `live-sample-map` layer) and
 Coverage Preview; previously only Coverage Preview received live-map snapshots
 once that view existed, leaving the running session's main canvas with just the
-raw camera layer. Local `feat/device_bundle_composition` is now 11 commits ahead
-of origin; focused live/wiring tests report 33 passed. A running Redsun window
-must be restarted to pick up the changed wiring. See the
+raw camera layer. App `6896e8c` then fixed the remaining blank Vispy canvas:
+the derived app had added `PyQt6-WebEngine` and eagerly imported WebEngine
+before `QApplication` and constructed `QWebEngineView` for the saved-snap review
+dock at session build, unlike the original Mimir design (which simply calls
+`get_qapp()` and creates no WebEngine view). The layer data, thumbnail and
+contrast limits were valid; the canvas was black because eager WebEngine/Chromium
+OpenGL initialization interfered with the embedded napari canvas. `6896e8c`
+keeps shared-context preparation attribute-only and defers `QWebEngineView`
+creation to the first review-page load. Local
+`feat/device_bundle_composition` is now 12 commits ahead of origin; focused
+live/wiring tests report 33 passed and the GUI/WebEngine tests pass. A running
+Redsun window must be restarted to pick up both changes. See the
 [same session record](../08_session_logs/20261216T_manhattan_extent_survey/README.md).
 
-The application tree is now at `b19bfc6`; local
-`feat/device_bundle_composition` is fast-forwarded to the same commit (10 ahead
+The application tree is now at `6896e8c`; local
+`feat/device_bundle_composition` is fast-forwarded to the same commit (12 ahead
 of `origin/feat/device_bundle_composition`, not pushed). The previous
 `c0ebf5e` checkpoint and the historic squash remain as recorded below; planner
 `44e6047` and RTASPT `2fc56f2` are unchanged. One unrelated local edit to
