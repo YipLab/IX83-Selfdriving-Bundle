@@ -1,5 +1,23 @@
 # IX83-Automation device bundle setup plan
 
+## Documentation recheck 2026-12-16
+
+The current source checkpoint below supersedes older dated checkout identities.
+Stop-and-snap series supports `single` and `opto_split_dual` only; it refuses
+`sequential_dual`. Grid-snap and revisit support does not imply series support.
+The app lock still selects planner `c0eff86b984c759545d04f1e4c75964232114ea6`;
+new hybrid candidate construction belongs to bundle planner `44e6047`, while
+the app consumes resolved route JSON. Qualify that producer/consumer boundary
+before any separately authorized dependency change; no lock update is required
+merely to consume route JSON.
+
+The in-memory package guide now describes reproducible test scope rather than
+local validation outcomes. Its exact prior assertions are preserved in the
+[private review record](../08_session_logs/20261216T_daily_documentation_review/README.md).
+Prioritize bounded retention and cancellation/shutdown tests before wiring the
+live producer, then qualify exact-build GUI delivery and physical timing in
+separately authorized runs. Static documentation checks add no runtime evidence.
+
 ## Documentation recheck 2026-12-15
 
 The committed inspection-dock contracts retain recorded replay only; host
@@ -14,6 +32,62 @@ cancellation and shutdown before live GUI acceptance.
 The 15 December remote monitor records a dependency proposal only; it changes
 no local dependency or adoption status. Review subscription, service lifecycle
 and metadata compatibility before any separately authorized upgrade.
+
+## Manhattan sample-extent survey live-composition checkpoint 2026-12-16
+
+The application tree is now at `b19bfc6`; local
+`feat/device_bundle_composition` is fast-forwarded to the same commit (10 ahead
+of `origin/feat/device_bundle_composition`, not pushed). The previous
+`c0ebf5e` checkpoint and the historic squash remain as recorded below; planner
+`44e6047` and RTASPT `2fc56f2` are unchanged. One unrelated local edit to
+`docs/in_memory_execution.md` remains uncommitted in the app working tree and
+was preserved.
+
+`LivePresenter.run_manhattan_extent_survey` was updated to use the recent
+live-composition and real-time GUI stack:
+
+- `stage` is now a required `BroomStageProtocol` device parameter, so the GUI
+  offers a stage selector in camera+stage sessions and hides the action in
+  no-stage sessions. The plan moves the bounded Manhattan grid around the
+  captured anchor, enforces `max_abs_um` before motion, and returns to the anchor
+  on success or failure.
+- Every captured tile frame is mapped in order by a bounded background
+  `TileMosaicWorker` (queue depth 4), overlapping mapping with stage travel and
+  capture. Worker errors re-raise on the plan thread and cleanup still returns
+  the stage.
+- The live map now uses the recent `StripMosaicPreview` options through a shared
+  builder: target box/target coverage, border crops, sparse tiled canvas
+  (`max_tiles`), mipmap preview bound (`max_preview_dim`), overwrite mode,
+  CPU/GPU registration, flatfield/split-mode matching and optional hand-eye
+  delivered-pixel-to-stage prediction/residual summary. `snapshot()` bounds
+  ordinary UI publication to 200 ms; a forced final snapshot is emitted after
+  drain.
+- New `presenter/live_mosaic.py` shares `build_live_mosaic_preview`,
+  `match_flatfield_to_split_mode`, `parse_pixel_to_stage_matrix`,
+  `border_crop_fractions`, `target_box_size_px`, `acquire_2d_frame` and
+  `TileMosaicWorker` between the Manhattan extent search, the snap-survey
+  `PlannerDocuments` live map, passive/stream preview configuration and the
+  stream preview action. The snap survey keeps event/sidecar ordering
+  synchronous; stream and extent actions use ordered worker processing.
+- `view/geometry_preview.py` now reads the actual Manhattan
+  `step_x_um`/`step_y_um`/`radius_x`/`radius_y` parameters and draws the grid
+  domain and anchor-centred envelope; `blank_rule` is a GUI dropdown.
+
+Evidence: [extent-survey session record](../08_session_logs/20261216T_manhattan_extent_survey/README.md).
+New `tests/test_manhattan_extent_survey.py` has 6 passing tests; the consolidated
+live/GUI/plan run recorded 96 passed and 9 skipped, with Ruff check/format and
+changed-doc link/fence/whitespace checks clean. These are hardware-free tests
+and offscreen page/spec checks; a CUA capability check found no running
+Redsun/napari window to observe, and no live GUI/OpenGL, hardware stage motion,
+GPU throughput or physical acceptance is claimed.
+
+Limits/next gates: run an authorized host-side IX83 GUI session to verify the
+plan page, stage selection, live map responsiveness and cancellation; 2D tile
+frames are not passed through TDI/RTASPT tracking; residuals use commanded stage
+targets plus a hand-eye matrix rather than exposure-associated poses; camera
+footprint overlap is not inferred from step/radius. `stream_live_mosaic_preview`
+now uses explicit trigger/read frames for the disk-free path and does not claim
+run-document event coverage.
 
 ## Survey/revisit modes, hybrid method 8 and in-memory checkpoint 2026-12-15
 

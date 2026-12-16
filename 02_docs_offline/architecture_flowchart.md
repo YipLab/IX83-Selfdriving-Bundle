@@ -1,5 +1,17 @@
 # IX83-Automation architecture flowchart
 
+**Source and flow recheck (2026-12-16):** app gitlink `b19bfc6` updates the GUI
+Manhattan sample-extent survey with a required stage device binding, an ordered
+bounded background tile worker, shared `presenter.live_mosaic` blocks (preview
+builder, flatfield/split matcher, pixel-to-stage reader, frame helper) used by
+the snap-survey live map and stream preview, target/crop/sparse-canvas controls,
+hand-eye stage-guided mapping/residuals and corrected geometry preview. Planner
+`44e6047` and RTASPT `2fc56f2` are unchanged; local
+`feat/device_bundle_composition` is 10 commits ahead of its origin and not
+pushed. No live GUI/hardware acceptance is claimed. See the
+[extent-survey checkpoint](device_bundle_setup_plan.md#manhattan-sample-extent-survey-live-composition-checkpoint-2026-12-16)
+and [session record](../08_session_logs/20261216T_manhattan_extent_survey/README.md).
+
 **Source and flow recheck (2026-12-15):** app gitlink `c0ebf5e`
 (`c1a7493` explicit survey/revisit color modes, broom speed brackets and hybrid
 method-8 revisit; `c0ebf5e` in-memory diskless execution and inspection
@@ -554,3 +566,50 @@ flowchart LR
 Software/synthetic evidence only: the in-memory measurements do not establish
 live camera-ring cadence, measured-TDI presenter throughput, GUI/OpenGL
 behavior or physical acceptance.
+
+## Manhattan sample-extent survey and shared live-mosaic blocks (2026-12-16)
+
+`LivePresenter.run_manhattan_extent_survey` is a GUI
+`live_ctrl` action with a required stage device. It walks a bounded 2D Manhattan
+grid around the readback anchor, classifies each tile online, maps every
+captured tile in order on a bounded background worker, and returns the stage to
+the anchor in cleanup. Optional hand-eye calibration supplies the
+delivered-pixel matrix for stage-guided canvas prediction and residual summary.
+Snapshots are published on `sig_live_mosaic` to the ImageView live map and
+Coverage Preview; no frame, mosaic or sidecar is written.
+
+The blocks shared by the extent search, the grid-snap survey live documents and
+the stream preview live in `presenter.live_mosaic`: preview construction,
+flatfield/split-mode matching, pixel-to-stage matrix parsing, explicit
+trigger/read frame acquisition and the ordered background tile worker. The
+passive preview keeps its latest-frame-only coalescing worker; the snap survey
+keeps synchronous event/sidecar ordering. The stream preview and extent search
+use the ordered worker with a four-tile bounded queue.
+
+```mermaid
+%%{init: {"themeCSS": ".nodeLabel {font-size:22px} .edgeLabel {font-size:17px}"}}%%
+flowchart LR
+    subgraph shared["presenter.live_mosaic shared blocks"]
+        builder["build_live_mosaic_preview"]
+        flat["match_flatfield_to_split_mode"]
+        matrix["parse_pixel_to_stage_matrix"]
+        frame["acquire_2d_frame"]
+        worker["TileMosaicWorker<br/>ordered, bounded queue"]
+    end
+    stage["Stage + camera<br/>Manhattan grid walk"] -->|"targets, anchor return"| extent["run_manhattan_extent_survey"]
+    snap["Grid-snap survey events<br/>PlannerDocuments"] -->|"preview + flatfield + matrix"| builder
+    stream["stream_live_mosaic_preview<br/>detector stream"] -->|"preview + flatfield + frame + worker"| shared
+    extent -->|"preview + flatfield + matrix + hand-eye"| shared
+    builder --> mapper["StripMosaicPreview<br/>sparse tiles, mipmap, target box, recovery"]
+    flat --> mapper
+    matrix --> mapper
+    frame --> worker
+    worker -->|"mapped tiles"| mapper
+    mapper -->|"sig_live_mosaic snapshots<br/>disk-free"| views["ImageView live map +<br/>Coverage Preview"]
+```
+
+Hardware-free tests cover stage movement and anchor return, worker failure
+cleanup, hand-eye residuals, pre-motion option refusals, shared stream worker
+use, GUI stage-device exposure and corrected geometry preview. No live
+GUI/OpenGL click-through, physical stage timing, GPU throughput or 2D-tile
+RTASPT tracking acceptance is claimed.
