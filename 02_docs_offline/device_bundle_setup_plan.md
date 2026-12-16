@@ -68,8 +68,23 @@ now retries progressively relaxed clipped-fraction/intensity gates after an
 empty-gate RTASPT failure and records every attempt and the effective gate in
 the flatfield provenance. See the [same session record](../08_session_logs/20261216T_manhattan_extent_survey/README.md).
 
-The application tree is now at `7cf6b32`; local
-`feat/device_bundle_composition` is fast-forwarded to the same commit (16 ahead
+Follow-up 4 on the same day: app `ae28bbd` fills the Positioner widget's visible
+X/Y go-to target fields from Coverage preview's `Copy revisit XY` (via
+`JogPositionerView.set_xy_targets`, skipping the hidden duplicate XY alias);
+the operator confirms with each axis Go button and the button never commands
+motion. The clipboard copy remains opportunistic. The scan geometry visualizer
+gained a local `Play preview animation` / `Stop preview` control that plays the
+planned path without running the plan or touching hardware. The extra
+`stream_live_mosaic_preview` plan is hidden from the operator plan list (kept
+only as an internal helper), and `live_stream` now has a `diskless` option that
+keeps live view/Event documents/live map running without capture or disk
+writes. Broom capture plans continue to drive their own planner live-map
+previews through their existing `mosaic_preview` option; converting the native
+broom capture stores themselves to a diskless option remains open. See the
+[same session record](../08_session_logs/20261216T_manhattan_extent_survey/README.md).
+
+The application tree is now at `ae28bbd`; local
+`feat/device_bundle_composition` is fast-forwarded to the same commit (19 ahead
 of `origin/feat/device_bundle_composition`, not pushed). The previous
 `c0ebf5e` checkpoint and the historic squash remain as recorded below; planner
 `44e6047` and RTASPT `2fc56f2` are unchanged. One unrelated local edit to
