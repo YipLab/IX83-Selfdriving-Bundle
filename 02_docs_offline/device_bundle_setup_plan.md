@@ -35,6 +35,16 @@ and metadata compatibility before any separately authorized upgrade.
 
 ## Manhattan sample-extent survey live-composition checkpoint 2026-12-16
 
+Follow-up on the same day: app `aa6a820` (on top of `b19bfc6`) fixes
+`wire_live_rtaspt`/`wire_planner` so `sig_live_mosaic` reaches both
+`ImageView.update_live_mosaic` (main viewer `live-sample-map` layer) and
+Coverage Preview; previously only Coverage Preview received live-map snapshots
+once that view existed, leaving the running session's main canvas with just the
+raw camera layer. Local `feat/device_bundle_composition` is now 11 commits ahead
+of origin; focused live/wiring tests report 33 passed. A running Redsun window
+must be restarted to pick up the changed wiring. See the
+[same session record](../08_session_logs/20261216T_manhattan_extent_survey/README.md).
+
 The application tree is now at `b19bfc6`; local
 `feat/device_bundle_composition` is fast-forwarded to the same commit (10 ahead
 of `origin/feat/device_bundle_composition`, not pushed). The previous

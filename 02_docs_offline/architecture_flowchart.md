@@ -1,5 +1,12 @@
 # IX83-Automation architecture flowchart
 
+**Source and flow recheck (2026-12-16, follow-up):** app gitlink `aa6a820` fixes
+live-map routing so `sig_live_mosaic` reaches both `ImageView` (main viewer
+`live-sample-map` layers) and Coverage Preview; previously the live map reached
+only Coverage Preview when present. Local `feat/device_bundle_composition` is
+11 ahead of origin; the running window requires a restart to load the wiring.
+Planner `44e6047` and RTASPT `2fc56f2` are unchanged.
+
 **Source and flow recheck (2026-12-16):** app gitlink `b19bfc6` updates the GUI
 Manhattan sample-extent survey with a required stage device binding, an ordered
 bounded background tile worker, shared `presenter.live_mosaic` blocks (preview
