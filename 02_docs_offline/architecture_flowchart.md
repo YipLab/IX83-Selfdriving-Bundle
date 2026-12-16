@@ -1,5 +1,17 @@
 # IX83-Automation architecture flowchart
 
+**Source and flow recheck (2026-12-15):** app gitlink `c0ebf5e`
+(`c1a7493` explicit survey/revisit color modes, broom speed brackets and hybrid
+method-8 revisit; `c0ebf5e` in-memory diskless execution and inspection
+dataset), planner gitlink `44e6047` (revisit-cycle scoring and method-8 hybrid
+candidate builder/comparison; app lock remains origin `c0eff86` because the app
+does not import the new planner hybrid APIs) and RTASPT gitlink `2fc56f2`.
+Non-pushed app commits were consolidated to seven larger commits plus the two
+feature commits on `feat/device_bundle_composition` (9 ahead of
+`origin/feat/device_bundle_composition`); no push was performed. See the
+[mode and method-8 checkpoint](device_bundle_setup_plan.md#surveyrevisit-modes-hybrid-method-8-and-in-memory-checkpoint-2026-12-15)
+and the [implementation round record](../08_session_logs/20261215T_survey_modes_method8/README.md).
+
 **Source and flow recheck (2026-12-14):** app gitlink `1aeec0d` (`47863a4`
 split/live checkpoint and `PyQt6-WebEngine` dependency; `e75a6bf` read-only
 RTASPT inspection dock; `1aeec0d` WebEngine application-order fix) and RTASPT
@@ -461,5 +473,84 @@ flowchart LR
     B -->|"layer payload"| E["ImageView layers<br/>image, points, tails, selection"]
     C -->|"lane, visit, filter, live"| B
     D -->|"visit click"| B
-    E -->|"spot click"| B
+E -->|"spot click"| B
 ```
+
+## Survey/revisit modes, hybrid method 8 and in-memory execution (2026-12-15)
+
+The grid-snap and broom survey/revisit plans now share one pure color-mode
+resolver (`acquisition.survey_modes`): `single`, `sequential_dual` (two ordered
+shutter exposures with optional polarization split) and `opto_split_dual`
+(simultaneous 488/561 emission through a color-encoded splitter, reference 488,
+windows 488/561). The same resolver validates split calibration identity and
+the plans record mode, channels, powers and split provenance. Simultaneous
+emission uses `CombinedIllumination` over the declared lights; sequential
+dual-color keeps the existing paired-excitation binding. Broom plans with a
+per-run speed channel resolve a declared `slow`/`fast` method-5/6 speed bracket
+from caller-supplied imaging/transfer speeds; native-Ludl coordinated broom,
+adaptive and brake-on-bright plans have no speed channel and refuse or omit the
+bracket explicitly. See the
+[mode contract](../03_external/redsun-searching-is-imaging/docs/survey_revisit_modes.md).
+
+Method 8 is a mixed landing+treadmill revisit route in the same
+`ix83.revisit-plan/v1` plan: `redsun-planner` builds and scores landing-only,
+treadmill-only and hybrid candidates; the offline revisit report validates
+`m=8`, emits `observation="hybrid_landing_and_treadmill"` and splits the route
+through `hybrid_schedule`; and `preview_hybrid_revisit_schedule` /
+`execute_hybrid_revisit_from_plan` validate and compose the route through
+existing timelapse and coordinated-broom primitives with explicit stage-family
+executor selection and a manifest. No physical acceptance is claimed.
+
+`acquisition.memory` adds a hardware-free diskless slice: a fail-closed
+`DiskWriteGuard`, an in-memory lane tracker reusing existing registration and
+RTASPT incremental tracking, an in-memory inspection dataset attached through
+`LaneInspectionPresenter.open_preview_dataset`, memory camera/stage doubles for
+real `bind_snap_scan`, `bind_push_broom_scan` and `run_broom_strip` primitives,
+and an optional in-memory TDI composer. Existing Zarr-backed MMCore broom
+capture, the measured-TDI/live-APR preview writers, recorded review products and
+the file-backed lane-tracking sink remain disk-bound; this path introduces no
+second command authority. See the
+[in-memory contract](../03_external/redsun-searching-is-imaging/docs/in_memory_execution.md)
+and the [evidence record](../08_session_logs/20261215T_in_memory_execution/README.md).
+
+```mermaid
+%%{init: {"themeCSS": ".nodeLabel {font-size:22px} .edgeLabel {font-size:17px}"}}%%
+flowchart LR
+    subgraph modes["Acquisition mode contract"]
+        resolver["survey_modes resolver<br/>single, sequential_dual, opto_split_dual<br/>slow/fast bracket"]
+        combined["CombinedIllumination<br/>simultaneous 488 + 561"]
+        split["SplitDetector<br/>color or polarization"]
+    end
+    subgraph plans["Presenter plans"]
+        snap["Grid-snap survey/revisit<br/>tile, series, timelapse"]
+        broom["Broom survey/treadmill/repeat<br/>speed bracket and opto-split"]
+        hybrid["Method-8 hybrid executor<br/>preview_hybrid_revisit_schedule<br/>execute_hybrid_revisit_from_plan"]
+    end
+    subgraph memory["In-memory slice"]
+        memcam["Memory camera/stage doubles"]
+        tracker["InMemoryLaneTracker<br/>registration + RTASPT linking"]
+        preview["InMemoryLanePreview"]
+        dock["LaneInspectionPresenter<br/>open_preview_dataset / feed_snapshot"]
+    end
+    report["Offline revisit report<br/>m=8 validator + hybrid_schedule"]
+    planner["redsun-planner hybrid_revisit<br/>build/score/compare candidates"]
+
+    resolver --> snap
+    resolver --> broom
+    resolver --> hybrid
+    combined --> snap
+    combined --> broom
+    split --> snap
+    split --> broom
+    planner --> report
+    report -->|"reviewed ix83.revisit-plan/v1"| hybrid
+    hybrid -->|"run_timelapse + coordinated broom"| broom
+    memcam -->|"real plan primitives"| plans
+    memcam -->|"LaneFrame"| tracker
+    tracker -->|"completed-visit snapshots"| preview
+    preview --> dock
+```
+
+Software/synthetic evidence only: the in-memory measurements do not establish
+live camera-ring cadence, measured-TDI presenter throughput, GUI/OpenGL
+behavior or physical acceptance.

@@ -13,7 +13,7 @@
 <label>Coverage<select id="policy"><option value="subset">Allow a subset</option><option value="all">Every selected field</option></select></label>
 <button id="reset">Reset</button></div>
 <div id="banner" aria-live="polite"></div>
-<div class="key"><span><i style="--c:#f6cf77"></i>Selected peak</span><span><i style="--c:#63ffe2"></i>Meets dwell</span><span><i class="line" style="--c:#34a6ff"></i>Scan</span><span><i class="line" style="--c:#fd935c"></i>Fast gap</span><span>Dashed transfer · white start ring · X right · Y up</span></div>
+<div class="key"><span><i style="--c:#f6cf77"></i>Selected peak</span><span><i style="--c:#63ffe2"></i>Meets dwell</span><span><i class="line" style="--c:#34a6ff"></i>Scan</span><span><i class="line" style="--c:#fd935c"></i>Fast gap</span><span><i style="--c:#67c6ff"></i>Landing</span><span>Dashed transfer · white start ring · X right · Y up</span></div>
 <div class="grid" id="cards"></div>
 <section class="info"><h2>Axis comparison</h2><p class="sub">Both starting directions are evaluated. Peak-hours integrate the time from first to last qualifying observation for each peak over one hour.</p>
 <div style="overflow:auto"><table><thead><tr><th>Method</th><th>Stage X</th><th>Stage Y</th><th>Chosen</th><th>Loop</th><th>Fields</th><th>Peaks</th><th>Peak-hours</th><th>Visits / peak</th></tr></thead><tbody id="results"></tbody></table></div>
@@ -34,8 +34,10 @@
 <script type="application/json" id="data">@@RESULTS@@</script>
 <script>
 const D=JSON.parse(document.getElementById('data').textContent), $=id=>document.getElementById(id);
-const names=['Survey','Full snake','Adaptive snake','Merged lanes','Paced passes','Local treadmill','Braking treadmill','Landing tour'];
-const hints=['','Every lane at imaging speed','Cross low-interest regions faster','Trim and merge active spans','Repeat a global pass on cadence','Constant-speed local sweeps','Fast gaps with braking costs','Stationary bursts at selected fields'];
+const names=['Survey','Full snake','Adaptive snake','Merged lanes','Paced passes','Local treadmill','Braking treadmill','Landing tour','Hybrid landing + treadmill'];
+const hints=['','Every lane at imaging speed','Cross low-interest regions faster','Trim and merge active spans','Repeat a global pass on cadence','Constant-speed local sweeps','Fast gaps with braking costs','Stationary bursts at selected fields','Landing bursts at high-priority fields plus local treadmill lanes'];
+const obsLabel=r=>r.m===8?'mixed landing + treadmill':r.m===7?'stationary landing':'continuous window';
+const windowKind=r=>r.m===8?'landing burst or treadmill window':r.m===7?'landing':'continuous window';
 const fmt=x=>x.toFixed(2), unique=k=>[...new Set(D.rows.map(r=>r[k]))];
 $('title').textContent=document.title=D.title;
 $('note').textContent=D.note;
@@ -71,8 +73,8 @@ function draw(cv,r){
 function expand(i,r){
  $('detailname').textContent=names[i]+(r?' · '+r.axis+' · '+fmt(r.period)+' s':'');
  draw($('detailcanvas'),r);
- $('desc').textContent=r?(feasible(r)?'Within limit':'Over limit')+' · '+r.qualified+' peaks · '+r.fields+' fields. Absolute stage X, Y in µm.':selected.length+' selected peaks in '+nFields+' occupied fields.';
- $('legs').innerHTML=r?r.legs.map(([a,b,x,y,u,v,s],k)=>'<div><strong>'+(k+1)+' · '+fmt(a)+'–'+fmt(b)+' s</strong><br>'+fmt(x)+', '+fmt(y)+(s?' → '+fmt(u)+', '+fmt(v)+'<br>'+fmt(s)+' µm/s':' · stationary')+'</div>').join(''):'';
+ $('desc').textContent=r?(feasible(r)?'Within limit':'Over limit')+' · '+r.qualified+' peaks · '+r.fields+' fields · '+obsLabel(r)+'. Absolute stage X, Y in µm.':selected.length+' selected peaks in '+nFields+' occupied fields.';
+ $('legs').innerHTML=r?r.legs.map(([a,b,x,y,u,v,s],k)=>'<div><strong>'+(k+1)+' · '+fmt(a)+'–'+fmt(b)+' s</strong><br>'+fmt(x)+', '+fmt(y)+(s?' → '+fmt(u)+', '+fmt(v)+'<br>'+fmt(s)+' µm/s'+(r.m===8?' · treadmill':''):' · stationary'+(r.m===8?' landing':''))+'</div>').join(''):'';
  $('download').hidden=!r;
  $('download').onclick=()=>{
   const a=document.createElement('a');
@@ -102,13 +104,13 @@ function render(){
   const r=routes[i],ok=r&&feasible(r),first=ok&&win===r;
   const card=document.createElement('article');card.className=!i?'source':first?'win':ok?'':'miss';
   const badge=!i?'Input':first?'Best yield':ok?'Fits':r?'Over interval':'No match';
-  const dir=r?r.axis+(r.axis==='XY'?'':r.legs[0][r.axis==='X'?4:5]>r.legs[0][r.axis==='X'?2:3]?'+':'−'):'';
+  const dir=r?r.axis+(r.axis==='XY'?(r.m===8?' mixed':''):r.legs[0][r.axis==='X'?4:5]>r.legs[0][r.axis==='X'?2:3]?'+':'−'):'';
   const note=!i?'Selected peaks before route and dwell checks':hints[i]+(r?' · '+dir+(r.base?' · method '+r.base:''):'');
   card.innerHTML='<div class="title"><strong>'+(i?i+' · ':'')+name+'</strong><span class="badge">'+badge+'</span></div><button class="mapbox" aria-label="Expand '+name+'"><canvas width="760" height="760"></canvas></button><div class="metrics"><span>Peaks<b>'+(!i?selected.length:r?r.qualified:'—')+'</b></span><span>Fields<b>'+(!i?nFields:r?r.fields:'—')+'</b></span><span>Loop<b>'+(r?fmt(r.period)+' s':'—')+'</b></span></div><div class="track"><div style="width:'+(!i?100:r?100*r.qualified/selected.length:0)+'%"></div></div><p class="note">'+note+'</p>';
   $('cards').append(card);draw(card.querySelector('canvas'),r);card.querySelector('button').onclick=()=>expand(i,r);
   if(i){
    const tr=$('results').insertRow();if(first)tr.className='highlight';
-   [i+' · '+name,...['X','Y'].map(a=>i===7?'—':cell(pick(i,a))),...(ok?[dir,fmt(r.period)+' s',r.fields,r.qualified,fmt(r.hours),r.minVisits+'–'+r.maxVisits]:Array(6).fill('—'))].forEach(v=>tr.insertCell().textContent=v);
+   [i+' · '+name,...['X','Y'].map(a=>i===7||i===8?'—':cell(pick(i,a))),...(ok?[dir,fmt(r.period)+' s',r.fields,r.qualified,fmt(r.hours),r.minVisits+'–'+r.maxVisits]:Array(6).fill('—'))].forEach(v=>tr.insertCell().textContent=v);
   }
  });
 }
@@ -120,7 +122,7 @@ function review(r,count){
   $('status').textContent='Offline handoff only. No instrument commands.';
   const cycles=Number(n.value),valid=Number.isInteger(cycles)&&cycles>=2&&cycles<=10;
   const coverage=all?'all':'subset';
-  $('settings').textContent=r.scope+' · '+r.frames+' frames per '+(r.m===7?'landing':'continuous window')+' · '+L+' s maximum · '+(all?'every occupied field':'subset allowed')+' · '+fmt(L-r.period)+' s margin';
+  $('settings').textContent=r.scope+' · '+r.frames+' frames per '+windowKind(r)+' · '+L+' s maximum · '+(all?'every occupied field':'subset allowed')+' · '+fmt(L-r.period)+' s margin';
   link.textContent='Review link · '+r.uuid;
   link.hidden=!valid;
   if(!valid){$('status').textContent='Choose 2 to 10 timepoints.';return}

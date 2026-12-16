@@ -1,5 +1,91 @@
 # IX83-Automation device bundle setup plan
 
+## Documentation recheck 2026-12-15
+
+The committed inspection-dock contracts retain recorded replay only; host
+Qt/OpenGL click-through and a live completed-visit producer remain unqualified.
+The review-page guide now matches the declared PyQt6-WebEngine dependency and
+pre-application import hook. Private rehearsal provenance is retained in the
+[parent review record](../08_session_logs/20261215T_daily_documentation_review/README.md),
+not in the upstreamable inspection-dock contract. Next qualify embedded review
+loading and fallback on the exact installed build, then completed-visit delivery,
+cancellation and shutdown before live GUI acceptance.
+
+The 15 December remote monitor records a dependency proposal only; it changes
+no local dependency or adoption status. Review subscription, service lifecycle
+and metadata compatibility before any separately authorized upgrade.
+
+## Survey/revisit modes, hybrid method 8 and in-memory checkpoint 2026-12-15
+
+The current application tree is at app `c0ebf5e` on
+`codex/split-detector-astigmatism`; the local `feat/device_bundle_composition`
+branch is fast-forwarded to the same commit (9 ahead of
+`origin/feat/device_bundle_composition`, which remains `7cc789d`). Before the
+two new feature commits, the 40 non-pushed app commits from `7cc789d` to
+`1aeec0d` were consolidated into seven larger commits, `aef17bc`…`3f33ff3`,
+with a tree identical to `1aeec0d`; local backups are
+`backup/pre-squash-20261215` (`1aeec0d`) and
+`backup/feat-pre-squash-20261215` (`0cab6b9`). The two new commits are
+`c1a7493` (explicit survey/revisit color modes, broom speed brackets and hybrid
+method-8 revisit) and `c0ebf5e` (in-memory diskless execution, tracking preview
+and inspection dataset). No push was performed.
+
+The planner checkout is committed at `44e6047` on
+`feat/presenter-plan-bundle-example` (local commit adding revisit-cycle
+scoring and the method-8 hybrid candidate builder/comparison). The app's
+`redsun-planner` Git dependency and lock still pin origin revision `c0eff86`
+because the app's new Presenter/report code consumes route JSON and does not
+import the new planner hybrid APIs; the bundle planner gitlink records
+`44e6047`. Reconciling a planner push and an app lock update is a separate
+decision. RTASPT remains `2fc56f2`. `03_external/aaopto-aotf` remains an
+untracked embedded checkout pending a decision.
+
+Implemented and hardware-free verified:
+
+- The shared `acquisition.survey_modes` resolver validates explicit `single`,
+  `sequential_dual` and `opto_split_dual` modes, channel order, frame budgets,
+  split calibration encoding/reference/windows and simultaneous-emission
+  `CombinedIllumination`; grid-snap survey/series/revisit/timelapse and broom
+  survey/treadmill/repeat/coordinated plans record the resolved mode/channel/
+  intensity/split provenance and refuse contradictory combinations before
+  motion. Broom plans with a per-run speed channel resolve a declared `slow`/
+  `fast` method-5/6 speed bracket; native-Ludl coordinated broom, adaptive and
+  brake-on-bright plans have no speed channel and refuse or omit it explicitly.
+- The method-8 route contract is implemented end-to-end at the planning/report/
+  Presenter layer: planner hybrid candidate construction/scoring/comparison,
+  offline `m=8` validation and `hybrid_schedule`, and Presenter
+  `preview_hybrid_revisit_schedule` / `execute_hybrid_revisit_from_plan` with
+  explicit stage-family executor selection and manifests.
+- The `acquisition.memory` package proves diskless incremental RTASPT tracking
+  and real `bind_snap_scan`/`bind_push_broom_scan`/`run_broom_strip` primitives
+  with memory devices, a fail-closed write guard and the real
+  `LaneInspectionPresenter` via `open_preview_dataset`/`feed_snapshot`.
+
+Evidence: [implementation round record](../08_session_logs/20261215T_survey_modes_method8/README.md)
+and [in-memory evidence record](../08_session_logs/20261215T_in_memory_execution/README.md).
+Post-commit app tests were **331 passed, 10 skipped**; planner
+**270 passed, 2 skipped**; revisit report **12 tests OK**; in-memory
+**13 passed** with zero guarded writes. The 488 offline same-model sweep shows
+method 8 can beat either single method on mixed target distributions (for
+example 717 peaks / 705.92 peak-hours at 60 s All vs landing-only 667 / 658.18)
+while landing-only wins on another limit, so selection is conditional. These
+are synthetic/offline software results, not physical acquisition or scientific
+acceptance.
+
+Known gaps/gates: live measured-TDI/live-APR presenters, Zarr-backed
+`MMCoreBroomCameraPort`, recorded review outputs and `LaneTracking` still write
+to disk; the live-presenter in-memory swap is ready but not performed. Color
+splitter preview composes only the `488` reference window and claims no
+polarization anisotropy; color TDI/RL and color live-APR physical acceptance
+are open. Native-Ludl Y-lane method-8 routes need explicit
+`treadmill_executor="asi_coordinated_broom"`; the adaptive/brake plans lack a
+speed-bracket surface. Method-8 transfer timing is recorded, not enforced as
+hard real-time, and its planner geometry is a swath approximation. The
+pre-existing `test_plan_defaults` adaptive-plan default failure and
+sandbox/PVA managed-camera failures are unrelated to this change. Next gates:
+physical color/split and method-8 qualification, live memory presenter wiring
+with bounded plane retention, and an explicit push/planner-lock decision.
+
 ## Checkpoint recorded 2026-12-14
 
 The local app and RTASPT work accumulated after the 12 December commit is now

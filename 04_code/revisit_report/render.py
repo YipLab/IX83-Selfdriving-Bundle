@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 
 if __package__:
-    from .handoff import catalog
+    from .handoff import catalog, validate_route_legs
 else:
-    from handoff import catalog
+    from handoff import catalog, validate_route_legs
 
 
 def render(source: Path, image: Path, output: Path, title: str, size_um: float, note: str):
@@ -24,12 +24,13 @@ def render(source: Path, image: Path, output: Path, title: str, size_um: float, 
         if not (len(set(ids)) == len(ids) == row["qualified"] and
                 0 <= min(ids) <= max(ids) < len(data["points"]) and
                 0 < row["time"] <= row["period"] <= row["limit"] and
-                row["axis"] in ("X", "Y", "XY") and row["m"] in range(1, 8)):
+                row["axis"] in ("X", "Y", "XY") and row["m"] in range(1, 9)):
             raise ValueError("Invalid coverage, timing or method")
         if not row["legs"] or any(len(leg) != 7 for leg in row["legs"]):
             raise ValueError("Expected one or more seven-column route segments")
         if len({data["field"][i] for i in ids}) != row["fields"]:
             raise ValueError("Distinct field count differs from covered points")
+        validate_route_legs(row, data.get("center"), size_um, data["framePeriod"])
     folder = Path(__file__).parent
     template = (folder / "comparison.html").read_text(encoding="utf8")
     data.update(title=title, size=size_um, note=note)
