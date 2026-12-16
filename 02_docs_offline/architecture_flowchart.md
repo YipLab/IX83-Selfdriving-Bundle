@@ -1,5 +1,18 @@
 # IX83-Automation architecture flowchart
 
+**Source and flow recheck (2026-12-16, follow-up 3):** app gitlink `7cf6b32`
+adds operator live-map pause/resume across passive and planner mappers
+(`StripMosaicPreview.operator_paused`, `LivePresenter`/`PlannerPresenter`
+pause APIs and Coverage preview's `Pause live map` / `Resume live map`),
+verified copy-only revisit XY with retry/feedback, an animated scan-geometry
+playhead and traversed trail during running acquisition plans, and automatic
+post-collection gated-flatfield gate fallback. Local
+`feat/device_bundle_composition` is 16 commits ahead of origin; planner
+`44e6047` and RTASPT `2fc56f2` are unchanged. Validation: **123 passed,
+9 skipped** across the affected live/GUI/planner/configuration tests and
+**14 passed** for the new gate-fallback/animation tests; no physical
+acceptance is claimed.
+
 **Source and flow recheck (2026-12-16, follow-up 2):** app gitlink `6896e8c`
 (on top of `aa6a820`) fixes the blank main viewer: `prepare_webengine` now only
 requests shared OpenGL contexts before `QApplication` instead of importing

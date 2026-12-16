@@ -54,8 +54,22 @@ live/wiring tests report 33 passed and the GUI/WebEngine tests pass. A running
 Redsun window must be restarted to pick up both changes. See the
 [same session record](../08_session_logs/20261216T_manhattan_extent_survey/README.md).
 
-The application tree is now at `6896e8c`; local
-`feat/device_bundle_composition` is fast-forwarded to the same commit (12 ahead
+Follow-up 3 on the same day: app `7cf6b32` adds the operator-facing live-map
+controls and related fixes. `Pause live map` / `Resume live map` in Coverage
+preview drives `LivePresenter` and `PlannerPresenter`; paused maps stay frozen
+while camera acquisition continues, are distinct from registration-loss
+`paused`, and resume from the same map. `Copy revisit XY` copies the nearest
+mapped revisit target to the clipboard with retry and confirmed feedback, and
+is explicitly copy-only (stage motion remains `reclaim_live_mosaic_position`).
+The acquisition widget's scan geometry preview now animates a playhead, trail
+and active sensor footprint during a running plan, following numeric progress
+when available and stepping corner-by-corner otherwise. `collect_gated_flatfield_scan`
+now retries progressively relaxed clipped-fraction/intensity gates after an
+empty-gate RTASPT failure and records every attempt and the effective gate in
+the flatfield provenance. See the [same session record](../08_session_logs/20261216T_manhattan_extent_survey/README.md).
+
+The application tree is now at `7cf6b32`; local
+`feat/device_bundle_composition` is fast-forwarded to the same commit (16 ahead
 of `origin/feat/device_bundle_composition`, not pushed). The previous
 `c0ebf5e` checkpoint and the historic squash remain as recorded below; planner
 `44e6047` and RTASPT `2fc56f2` are unchanged. One unrelated local edit to
